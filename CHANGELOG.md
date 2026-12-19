@@ -1,8 +1,32 @@
 # 更新记录
 
-> 0.0.4 详细更新记录（含实现与修复明细）：[docs/0.0.4-updates.md](docs/0.0.4-updates.md)
+> 0.0.5 详细更新记录（含实现与修复明细）：[docs/0.0.5-updates.md](docs/0.0.5-updates.md)
 >
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](docs/43-长视频卡快速上手.md)
+
+## 0.0.5（2026-12-19）
+
+Windows x64。0.0.4 → 0.0.5 可下载整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）；继续支持应用内分层更新。
+
+### 新功能
+
+- **MOSS-Image 原生 T2I + Edit LoRA**：tela fork 新增 `mossimage` 家族、Qwen3.5-9B 文本编码器、MOSS DiT 与 Edit LoRA；内置 MOSS 文生图和图片编辑两个预设。RTX 4060 Laptop 8GB 实测：T2I 1024² / 25 步 93.4s，Edit LoRA 1024² / 30 步 293.3s。
+- **预设自定义 LoRA 放开**：不再要求 adapter 命中已知白名单；预设可填写自定义 LoRA 文件名、模式和强度，由引擎运行时校验并在界面显示错误；每个预设最多 2 个 LoRA。
+- **tela fork 升级到 0.5.25**：Qwen-Image 2.1 与 MOSS-Image 同一构建，ABI v5、CUDA 12.8；合入 0.5.24 / 0.5.25 上游热路径修复（RelayVSR、SeedVR2、Ideogram4、H3、Qwen3-VL）与 H3 Spark+Spectral 分块统计修复；Windows 包补齐 `codec_gazer` 所需的 AV 运行库。
+- **H3 性能与 CodecOPSD**：H3 预设的 `spark` / `stepCache` / `spectral` / `refTokens` 透传 tela，新增 CodecOPSD 参考剪枝预设（需 CodecOPSD `:ref` LoRA）；新增 TaoMate-RefVSR 生成时超分（标注 12GB+）和可选 NVENC 输出。
+- **Qwen / MOSS 采样预览**：采样阶段用模型 VAE 解码低分辨率画面；MOSS 同时补齐 encode / sample / step / decode 进度回调。
+
+### 修复
+
+- **H3 `spark` 真正生效**：修复前端有此选项、后端未透传的问题；0.0.5 gateway 已按源码重建，旧任务慢是因为运行在旧 gateway 上。
+- **MOSS 画面与显存**：修复 VAE latent BN 导致的灰雾、Edit 参考图编码 BN、主图 latent 的 H/W 顺序、任务后显存不释放，以及切换底模状态不结束的问题。
+- **MOSS 预设与路径**：补齐 `vae=`、`qwen35-tokenizer` 映射和同级目录解析；缺 tokenizer 时给出明确错误。
+- **预设与画布**：修复切换底模时误删不兼容 LoRA、图片/视频卡片「再次运行」把自身输出当参考、CodecOPSD adapter 模式错误等问题。
+
+### 说明
+
+- MOSS-Image 在 8GB 卡上可跑当前预设；Edit LoRA 对不同源图/指令的泛化仍需更多验证。真 MASK、长视频 60s、TaoMate 12GB+ 实机验收仍待后续。
+- 完整细节见 [docs/0.0.5-updates.md](docs/0.0.5-updates.md)。
 
 ## 0.0.4（2026-12-17）
 
