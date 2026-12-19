@@ -1,17 +1,17 @@
-# TelaCanvas 功能说明（0.0.4）
+# TelaCanvas 功能说明（0.0.5）
 
 > 这份文档也在仓库根目录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/FEATURES.md>
 > 应用内点右上角/状态栏的**书本图标**可以看到同样的帮助内容。
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
-> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.4-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
+> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.5-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
 
 ## 0. 特色
 
 | 特色 | 说明 |
 |---|---|
-| **tela 本地推理** | 不用云 API：MiniMax-H3 与 Qwen-Image 2.1 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.5.23）随包分发 |
+| **tela 本地推理** | 不用云 API：MiniMax-H3、Qwen-Image 2.1 与 MOSS-Image 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.5.25）随包分发 |
 | **Sidecar 常驻进程** | Go 网关通过 C ABI 驱动一个常驻 sidecar，模型只加载一次；渲染/取消/释放显存都由网关调度，任务与显存串行，不会多任务抢爆 8G 卡 |
-| **采样预览** | H3 视频用 TAEH3 做多帧采样预览（每步最多 8 帧轮播，0.5.22）；缺 TAEH3 模型或旧 DLL 时回退单帧 PCA，进度条不是假的 |
+| **采样预览** | H3 视频用 TAEH3 做多帧采样预览（每步最多 8 帧轮播，0.5.22）；Qwen-Image 2.1 / MOSS-Image 在采样阶段用模型 VAE 解码低分辨率预览；缺 TAEH3 时回退单帧 PCA |
 | **预设系统** | 底模 + 量化 + VAE + 采样参数打包成预设；内置 / 随包（官方 · 前缀）/ 我的三层；缺模型自动列出并可在应用内下载；预设可复制、改步数/cfg、挂 LoRA |
 | **一块画布** | 图片、视频、音频、文本、组自由连线，上游参考喂下游，所有结果都是一张卡片 |
 | **超分 + 抽帧 + 配音** | 图片/视频超分（RelayVSR、SeedVR2 3B/7B）、视频首/当前/尾帧抽帧、MiniMax 音色库 + 台词合成，全部收在节点工具里 |
@@ -20,6 +20,9 @@
 | **生成时超分** | 生成卡片里选「2×（3D Latent Upscaler）」，在采样中途抬升分辨率 |
 | **分层更新** | 程序层 / 资源层分开更新，应用内检查、下载应用、失败回滚 |
 | **Qwen-Image 2.1** | tela fork 原生支持文生图与单图参考编辑（INT8 Turbo，1K/2K）；4 个内置预设，支持 LoRA fold |
+| **MOSS-Image** | tela fork 原生文生图 + Edit LoRA 图片编辑；Qwen3.5-9B 文本编码器；内置 T2I / Edit 两个预设；8GB 可运行 |
+| **H3 性能与 CodecOPSD** | H3 预设可透传 `spark` / `stepCache` / `spectral` / `refTokens`；内置 CodecOPSD 参考剪枝预设（需相应 LoRA 与 `codec_gazer`） |
+| **自定义 LoRA** | 预设可填写自定义 LoRA 文件名、模式和强度；由引擎在运行时校验并显示错误；每个预设最多 2 个 LoRA |
 | **模型可搬** | 模型目录可指向外置 SSD，程序与模型分离；下载器中转/断点续传/进度恢复 |
 | **设备监控** | 顶部小组件实时显示显存/内存/温度，一键释放显存 |
 | **长视频专用卡** | 最长 60s；默认整段提示词自动拆窗、H3 三段式用法、窗口参数/时间轴/参考作用域/多帧预览；预设没有 window 时自动使用参考窗口，直接显示窗口数 |
@@ -163,7 +166,7 @@
 - `--tela-spill-dir` / `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不足时的流式溢写目录（tela 0.5.21+）；
 - 这些是 tela 启动参数，不是预设/任务参数；改完要重启 TelaCanvas。
 
-## 9. 已知限制（0.0.4）
+## 9. 已知限制（0.0.5）
 
 - 模型权重不随包，首次使用必须下载；
 - 局部编辑目前是「蓝色蒙版图」路线，不是真正的 mask+canvas 重绘；
@@ -176,13 +179,16 @@
 - Qwen-Image 2.1 的蓝标图局部编辑可用，但仍是参考图编辑路线，不是引擎真 mask。
 - 长视频 60s / 5090 32G 真机及 720p 以上仍未验收；480p 的 26s / 6 窗实测总耗时约 1045s，画质受 480p 限制。
 - 长视频分窗模式的“接缝”目前按实测为准；超长/复杂分镜需要自行验证。参考图拖动排序只改参考顺序，不改变图本身。
+- MOSS-Image 在 8GB 卡上 1024² / 25 步 T2I 约 93s；Edit LoRA 1024² / 30 步约 293s。Edit LoRA 对不同源图/指令的泛化仍需验证；模型权重适用相应许可。
+- H3 的 `spark` / `stepCache` / `spectral` 为高级性能参数，可能与窗口化、部分调度器或采样器组合不兼容；按预设/引擎实际回退为准。
+- TaoMate-RefVSR 标注 12GB+ 显存，8GB 卡未实跑；CodecOPSD 需要单独下载 CodecOPSD LoRA 并需要 patched AV 运行库。
 
 ## 10. 版本与更新
 
-- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
-- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.4 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
+- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
+- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.5 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
 - 没有 `manifest.json` 的 Release 会回退为整包下载；也可以手动下载整包覆盖程序文件。
-- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.4-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
+- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.5-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
 - 长视频卡快速上手：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md>。
 
 ## 11. 术语
