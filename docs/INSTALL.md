@@ -1,6 +1,6 @@
-# 安装 TelaCanvas 0.0.5（Windows x64）
+# 安装 TelaCanvas 0.0.6（Windows x64）
 
-> 推荐让 Agent 代做安装；手动步骤在最后。安装包：`TeleCanvas-0.0.5-win64.zip`（含 tela fork 0.5.25 运行时与 ffmpeg，**不含模型**）。
+> 推荐让 Agent 代做安装；手动步骤在最后。安装包：`TeleCanvas-0.0.6-win64.zip`（含 tela fork 0.5.26 运行时与 ffmpeg，**不含模型**）。
 > 新增长视频卡的最短操作流程见 [长视频卡快速上手](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)。
 
 ## 一、让 Agent 安装（推荐）
@@ -8,8 +8,8 @@
 把下面这段发给你的 Agent，把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.5：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.5 下载 TeleCanvas-0.0.5-win64.zip；
+请帮我安装 TelaCanvas 0.0.6：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.6 下载 TeleCanvas-0.0.6-win64.zip；
    国内 AtomGit 为主，GitHub 镜像 https://github.com/fufay/tela-canvas 备用。
 2. 解压到 <安装目录>，解压后应得到 TeleCanvas 目录（含 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、licenses、models、启动（本机）.cmd、restart-service.cmd）。
 3. 用包内 SHA256SUMS 校验（PowerShell: Get-FileHash 或 certutil -hashfile），确认 zip 的 sha256。
@@ -21,7 +21,7 @@ Agent 需要更多上下文时，让它读本文件与仓库 README。
 
 ## 二、手动安装
 
-1. 下载 `TeleCanvas-0.0.5-win64.zip`（Releases → v0.0.5）；
+1. 下载 `TeleCanvas-0.0.6-win64.zip`（Releases → v0.0.6）；
 2. 解压到任意目录，建议目录名 `TeleCanvas`，**路径不要含中文/空格**；
 3. 双击 `启动（本机）.cmd`：
    - 首次会提示输入访问口令（至少 6 位，记牢；局域网访问需要）；
@@ -87,6 +87,6 @@ TeleCanvas/
 
 ## 六、更新
 
-0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.5 继续支持：应用内检查 AtomGit 上的新版本，可下载并应用更新；`models/`、`data/`、`logs/` 保留，失败会回滚。详见源码仓库的 `docs/34`。
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.6 继续支持：应用内检查 AtomGit 上的新版本，可下载并应用更新；`models/`、`data/`、`logs/` 保留，失败会回滚。详见源码仓库的 `docs/34`。
 
 也可以下载新的完整 zip，解压覆盖程序文件；**保留** `models/`、`data/`、`logs/`。
