@@ -1,8 +1,36 @@
 # 更新记录
 
-> 0.0.5 详细更新记录（含实现与修复明细）：[docs/0.0.5-updates.md](docs/0.0.5-updates.md)
+> 0.0.6 详细更新记录（含实现与修复明细）：[docs/0.0.6-updates.md](docs/0.0.6-updates.md)
 >
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](docs/43-长视频卡快速上手.md)
+
+## 0.0.6（2026-12-21）
+
+Windows x64。0.0.5 → 0.0.6 可下载整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）；继续支持应用内分层更新。
+
+### 新功能
+
+- **Krea 2 Image 原生支持**：tela fork 新增 `krea2` 家族（INT8 ConvRot + host 块缓存 / 8GB 流式），内置 Krea 2 Turbo 文生图、参考图生成（1–3 张 + Style Reference LoRA）与 Raw 52 步文生图 3 个预设；支持半分辨率采样预览与 Raw CFG 负向分支。RTX 4060 8GB 实测 992² / 8 步 T2I 22.5s、参考图生成 43.0s；权重适用 Krea 2 Community License（非 Apache-2.0）。
+- **MOSS-Image Spectrum 预测加速**：MOSS 新增 `er_sde` 采样器、`--spectrum`（manual / adaptive）与 `--skip-layer`，支持官方小 VAE `flux2-vae_small`；新增「文生图（Spectrum 加速）」与「图片编辑（Edit LoRA + Spectrum 加速）」预设。4060 8GB 实测 T2I 预设采样 46.18s（1.88×）、总耗时 73.68s，Edit 采样 154.83s（1.85×）。
+- **tela 引擎升级到 0.5.26**：与 Qwen-Image 2.1 / MOSS-Image / Krea 2 同一构建，ABI v5、CUDA 12.8、`sm_75` / `sm_86` / `sm_89` / `sm_120`；合入 H3 端到端加速、RelayVSR 长视频 O(1) 内存、H3 spectral 振铃与 NVMe spill 修复。
+- **H3 CFG > 1 负面提示词**：普通图片 / 视频卡与长视频卡新增折叠的「负面提示词（可选）」输入框并透传给 tela；未填写时给出中文引导。Qwen-Image / MOSS / Krea 2 也可使用。
+- **多阶段进度带**：sidecar 接入 `tela_get_progress_pass`，生成时二采等多段任务按进度带映射整单进度。
+- **生成时二采**：视频卡片新增「关闭 / 二采（预设）/ 2×（RefVSR）」开关；预设可用 `secondPass` 指定 split / refine 配方。
+- **界面与存储**：卡片完成后显示生成总耗时；`data/assets` 新产出按日期分目录，旧平铺文件继续可读；界面版本号显示 0.0.6。
+
+### 修复
+
+- **RTX 30 系 `no kernel image`**：Windows 引擎此前只编入 `sm_89`，现按 tela 设备列表重编为 `sm_75` / `sm_86` / `sm_89` / `sm_120`；Qwen-Image 2.1 / MOSS-Image / Krea 2 / H3 均可使用 30 系显卡（需对应驱动）。
+- **错误信息不再暴露构建机路径**：CUDA 错误只显示 `src\...` 相对源码路径。
+- **H3 CFG > 1 缺负面提示词的提示更明确**：报错追加中文引导，指向「负面提示词（可选）」输入框。
+- **tela 0.5.26 上游修复**：H3 spectral LCM 振铃与音频窗口 / 二采边界问题、RelayVSR 长视频内存（约 112GiB→2.2GiB）、NVMe spill / 显存驻留健壮性、Windows CUDA 13.4 编译与无驱动主机查询。
+- **生成时二采与界面**：修复二采开关在提交链路上被误转为 `false`、MOSS/Qwen/Krea 采样预览与显存释放等问题。
+
+### 说明
+
+- 用户已完成 TelaCanvas 界面冒烟：Qwen-Image 2.1 / MOSS-Image / Krea 2 image 系列、H3 视频生成通过（2026-12-21）。
+- 已知限制：Krea 2 真 mask 画布链路未接、参考图为参考条件生成；MOSS Spectrum 未实现与 ComfyUI 插件等价的 ER-SDE solver-space bridge；H3 窗口化 MultiDiffusion 不支持 CFG > 1；30 系真机复测与 H3 性能 benchmark 未单独记录；`tela pull` / serve 新接口 / `--stop-preview` 未接入。
+- 完整细节见 [docs/0.0.6-updates.md](docs/0.0.6-updates.md)。
 
 ## 0.0.5（2026-12-19）
 
