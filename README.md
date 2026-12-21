@@ -1,13 +1,13 @@
 # TelaCanvas
 
-面向 **MiniMax-H3 / Qwen-Image 2.1 / MOSS-Image** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音，全部在一块画布上连节点完成。
+面向 **MiniMax-H3 / Qwen-Image 2.1 / MOSS-Image / Krea 2** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音，全部在一块画布上连节点完成。
 
 - Go 网关 + C++ sidecar + tela 本地推理引擎，Windows x64
 - **不需要** Node、Python、CUDA Toolkit；需要 NVIDIA 显卡与驱动
 - 模型不在安装包内，由应用内「模型下载」或 Agent 代下
-- 当前版本 **0.0.5**
+- 当前版本 **0.0.6**
 
-> **0.0.5 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.5-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.5](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.5)
+> **0.0.6 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.6](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.6)
 >
 > **长视频卡快速上手**：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
 
@@ -17,14 +17,25 @@
 |---|---|
 | 主仓（国内推荐） | <https://atomgit.com/Kevin911/tela-canvas> |
 | GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
-| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.5-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.5-updates.md) |
+| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.6-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md) |
 
-发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.5-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.6-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+
+## 0.0.6 主要更新
+
+- **Krea 2 Image 原生支持**：tela fork 新增 `krea2` 家族（INT8 ConvRot + host 块缓存 / 8GB 流式），内置 Krea 2 Turbo 文生图、参考图生成（1–3 张 + Style Reference LoRA）与 Raw 52 步文生图 3 个预设；支持半分辨率采样预览、Raw CFG 3.5 负向分支。8GB 实测 992² / 8 步 T2I 22.5s、参考图生成 43.0s；权重适用 Krea 2 Community License（非 Apache-2.0，请先阅读许可）。
+- **MOSS-Image Spectrum 预测加速**：MOSS 新增 `er_sde` 采样器、`--spectrum`（manual / adaptive 隐状态预测）与 `--skip-layer`，支持官方小 VAE `flux2-vae_small`；内置「文生图（Spectrum 加速）」与「图片编辑（Edit LoRA + Spectrum 加速）」预设。RTX 4060 8GB 实测 T2I 预设采样 46.18s（1.88×）、总耗时 73.68s，Edit 采样 154.83s（1.85×）。
+- **tela 引擎升级到 0.5.26**：Qwen-Image 2.1 / MOSS-Image / Krea 2 同一构建，ABI v5、CUDA 12.8、`sm_75`/`sm_86`/`sm_89`/`sm_120`；合入上游 H3 端到端加速（4090 Spark ON −23.6%、3090 −18.0%）、RelayVSR 长视频 O(1) 内存、H3 spectral 振铃与 NVMe spill 修复。修复 Windows 构建只含 `sm_89` 导致 RTX 30 系 `no kernel image` 的问题，错误信息不再暴露构建机路径。
+- **H3 CFG > 1 负面提示词**：普通图片 / 视频卡和长视频卡新增折叠的「负面提示词（可选）」输入框并透传给 tela；未填写时给出中文提示。内置 H3 预设 CFG 均为 1 不受影响；Qwen-Image / MOSS / Krea 2 也可填写。
+- **多阶段进度带**：sidecar 接入 `tela_get_progress_pass`，生成时二采等多段任务按进度带映射整单进度，不再卡在第一段末尾。
+- **生成时二采**：视频卡片新增「关闭 / 二采（预设）/ 2×（RefVSR）」开关；预设可用 `secondPass` 指定 split / refine 配方；长视频卡、续接、Viggle、DWD 等不兼容场景自动禁用并提示。
+- **界面与体验**：卡片完成后显示生成总耗时；`data/assets` 新产出按日期分目录（旧平铺文件继续可读）；界面版本号显示 0.0.6。
+- **验证**：用户已完成 TelaCanvas 界面冒烟：Qwen-Image 2.1 / MOSS-Image / Krea 2 image 系列与 H3 视频生成通过（2026-12-21）。
 
 ## 0.0.5 主要更新
 
 - **MOSS-Image 原生 T2I / Edit LoRA**：tela fork 新增 `mossimage` 家族与 Qwen3.5-9B 文本编码器，内置 MOSS 文生图和图片编辑两个预设；8GB 实测 1024² / 25 步 T2I 93.4s、512² / 8 步 Edit 26.8s。
-- **tela fork 升级到 0.5.25**：Qwen-Image 2.1 与 MOSS-Image 同一构建，ABI v5、CUDA 12.8；合入 0.5.24 / 0.5.25 上游的 RelayVSR、SeedVR2、Ideogram4、H3、Qwen3-VL 热路径修复及 H3 Spark+Spectral 修复；Windows 运行库补齐 AV DLL 与 `codec_gazer` 支持。
+- **tela fork 升级到 0.5.25**：Qwen-Image 2.1 与 MOSS-Image 同编，ABI v5、CUDA 12.8；合入 0.5.24 / 0.5.25 上游的 RelayVSR、SeedVR2、Ideogram4、H3、Qwen3-VL 热路径修复及 H3 Spark+Spectral 修复；Windows 运行库补齐 AV DLL 与 `codec_gazer` 支持。
 - **H3 预设性能参数真正接通**：`spark` / `stepCache` / `spectral` / `refTokens` 现在会透传给 tela，修复 spark 选项前端有、后端未透传的问题；新增 CodecOPSD 参考剪枝预设。
 - **预设自定义 LoRA**：不再只允许已登记 adapter 白名单；可填写自定义 LoRA 文件名、模式和强度，由引擎在运行时校验并显示错误（每个预设仍最多 2 个 LoRA）。
 - **采样预览与修复**：Qwen-Image 2.1 / MOSS-Image 增加低分辨率采样预览；修复 MOSS VAE latent BN 灰雾、Edit 参考编码 BN、任务后显存释放、图片节点「再次运行」自引用等问题。
@@ -59,8 +70,8 @@
 把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.5：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.5-win64.zip；
+请帮我安装 TelaCanvas 0.0.6：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.6-win64.zip；
     AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
 2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、models、启动（本机）.cmd 和 restart-service.cmd）。
 3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
@@ -141,7 +152,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 
 画布节点：图片 / 视频 / 音频 / 文本 / 组，任意拖线组合。核心能力：
 
-- **文生图 / 改图**：H3-Image、Qwen-Image 2.1（INT8 Turbo，4 个内置预设，单图参考编辑）与 Ideogram 4.6；H3 参考图最多 9 张
+- **文生图 / 改图**：H3-Image、Qwen-Image 2.1（INT8 Turbo，4 个内置预设，单图参考编辑）、MOSS-Image、Krea 2（Turbo 8 步文生图 / 1–3 张参考图生成；Raw 52 步文生图）与 Ideogram 4.6；H3 参考图最多 9 张
 - **文生视频 / 首尾帧 / 全能参考（Ref2VA）**：图片、视频、音频都可以当参考；支持 6 段参考音频
 - **长视频专用卡**：最长 60s；默认整段提示词自动拆窗、H3 三段式用法、窗口时间轴/参考作用域/多帧预览；窗口参数和窗口数自动显示，支持参考图拖动排序；详见 [长视频卡快速上手](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
 - **视频编辑（Viggle Remake）**：文字换环境、换主体，未提到的元素自动保留
@@ -166,7 +177,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 1. 应用内「设置 → 模型下载」：按预设缺件和独立组件逐个下载（支持断点、进度恢复）；
 2. 把 `MODELS.md` 甩给 Agent，让它按清单代下，或自己从网盘/夸克拷贝（模型来源与分享方式由作者在发布平台说明，本仓库不提供模型分发）。
 
-生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Qwen-Image 2.1 预设需要 `qwen_image_2.1_turbo_int8_convrot.safetensors`（约 7.26GB）、`qwen3vl_8b_int8_convrot.safetensors`（约 9.35GB）和 `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`（约 0.68GB）；它们都已登记在模型下载页。MOSS-Image 预设需要 `moss_image_sft_int8_convrot.safetensors`（约 5.4GB）、`qwen3.5_9b_int8_convrot.safetensors`（约 7.3GB）和 `moss_image_edit_lora_rank_64_bf16.safetensors`（约 0.3GB），VAE 复用 `flux2-vae.safetensors`。H3 TAEH3 预览模型 `taeh3_decoder_int8.safetensors`（约 9.9MB，放 `vae_approx/`）是可选的。Ideogram 4.6、Qwen-Image 2.1、MOSS-Image 权重有各自的模型许可，下载与使用前请留意。
+生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Qwen-Image 2.1 预设需要 `qwen_image_2.1_turbo_int8_convrot.safetensors`（约 7.26GB）、`qwen3vl_8b_int8_convrot.safetensors`（约 9.35GB）和 `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`（约 0.68GB）；它们都已登记在模型下载页。MOSS-Image 预设需要 `moss_image_sft_int8_convrot.safetensors`（约 5.4GB）、`qwen3.5_9b_int8_convrot.safetensors`（约 7.3GB）和 `moss_image_edit_lora_rank_64_bf16.safetensors`（约 0.3GB），VAE 复用 `flux2-vae.safetensors`。Krea 2 预设需要 `krea2_turbo_int8_convrot.safetensors`（约 13.5GB）、`qwen3vl_4b_int8_convrot.safetensors`（约 4.9GB）、`qwen_image_vae.safetensors`（约 0.25GB）和参考图生成用的 `krea2_style_reference.safetensors`（约 0.46GB），Raw 文生图预设另需 `krea2_raw_int8_convrot.safetensors`（约 13.5GB）；均已登记在模型下载页。H3 TAEH3 预览模型 `taeh3_decoder_int8.safetensors`（约 9.9MB，放 `vae_approx/`）是可选的。Ideogram 4.6、Qwen-Image 2.1、MOSS-Image、Krea 2 权重有各自的模型许可，下载与使用前请留意。
 
 模型目录可改：设置 → 偏好设置 → 模型目录，保存后网关与 sidecar 自动重启。
 
@@ -177,12 +188,12 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 | 组成 | 来源 | 许可 |
 |---|---|---|
 | TelaCanvas 自有代码（Go 网关、C++ sidecar、前端胶水） | 本项目 | **MIT**（见 `LICENSE`） |
-| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，随包 fork 0.5.25；含 Qwen-Image 2.1、MOSS-Image 与 TAEH3 预览） | [Sfumato AI](https://sfumato.ai) 的 tela（含本项目的 fork 改动） | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
+| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，随包 fork 0.5.26；含 Qwen-Image 2.1、MOSS-Image、Krea 2 与 TAEH3 预览） | [Sfumato AI](https://sfumato.ai) 的 tela（含本项目的 fork 改动） | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
 | **FFmpeg / ffprobe**（`runtime/bin`） | gyan.dev 2024-01-04 full_build | **GPL v3**（`licenses/ffmpeg-GPL.txt`；源码要约见 `licenses/ffmpeg-SOURCE-OFFER.txt`） |
 | CUDA 运行库（`cudart64_12.dll`、`cublas64_12.dll`、`cublasLt64_12.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（`licenses/NVIDIA-CUDA-EULA.txt`） |
 | 无限画布前端 | fork 自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) | MIT（`licenses/infinite-canvas-LICENSE.txt`） |
 | 随包预设（「官方 · 」前缀） | 本作者调优 | MIT |
-| **模型权重**（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
+| **模型权重**（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
 
 tela 使用门槛（BSL 1.1 Additional Use Grant 摘要）：
 
@@ -194,7 +205,7 @@ tela 使用门槛（BSL 1.1 Additional Use Grant 摘要）：
 
 FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；本包只分发未修改的官方二进制。
 
-模型权重不在上述许可范围内，商用前请自行确认所用模型（MiniMax-H3、Qwen-Image 2.1、LoRA、Ideogram 4.6 等）的许可。其中 Qwen-Image 2.1 权重适用 Qwen Research License，商用需另行确认授权。
+模型权重不在上述许可范围内，商用前请自行确认所用模型（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、LoRA、Ideogram 4.6 等）的许可。其中 Qwen-Image 2.1 权重适用 Qwen Research License，商用需另行确认授权；**Krea 2 权重适用 Krea 2 Community License**（非 Apache-2.0，含营收门槛、内容过滤、AI 披露及分发展示许可副本/Notice 条款；全文见 `licenses/krea2-community-license.txt`）。
 
 ## 硬件与系统
 
@@ -205,7 +216,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 支持的显卡
 
-> 本表跟随 tela 版本更新，当前对应随包 tela fork 0.5.25。
+> 本表跟随 tela 版本更新，当前对应随包 tela fork 0.5.26。
 
 `tela` 只支持 NVIDIA 显卡。本包 fork 内置 **Turing / Ampere / Ada / Blackwell** 的 CUDA 内核（`sm_75` / `sm_86` / `sm_89` / `sm_120`）。0.0.2 及之前官方预编译包只含 `sm_86` / `sm_89` / `sm_120`；`sm_75` 以前需自行编译，本包已加入。`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
 
@@ -220,6 +231,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 | GTX 10 系及更早 | Pascal / Maxwell `sm_60` / `sm_61` / `sm_50` | GTX 1050–1080 Ti、GTX 9 系 | ❌ 不支持 |
 | 数据中心卡 | `sm_70` / `sm_80` / `sm_90` / `sm_100` | V100、A100、H100 / H200、B200 | ❌ 不支持 |
 
+- **Qwen-Image 2.1 / MOSS-Image / Krea 2 图片家族与 H3 使用同一套 CUDA 内核和显卡支持列表**：`sm_75` / `sm_86` / `sm_89` / `sm_120` 已编入本包，`sm_121`（DGX Spark）与 tela 上游一样需 ARM64 包 / 源码单独构建；能力清单里的 `architectures` 与 tela 支持列表一致（`sm_80` 不支持）。
 - 笔记本版 RTX 30 / 40 / 50 系与同名桌面卡架构相同，同样支持，只是显存更小。
 - 显存门槛见上一节：8GB 起步（INT4/INT8 主流程），12GB+ 更从容。
 - 不确定自己的卡：Windows 上执行 `nvidia-smi` 看型号，再对照上表。
@@ -250,7 +262,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 更新策略
 
-0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.5 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.6 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
 
 - 启动后自动/手动检查更新（只查 AtomGit，状态栏版本号或「版本更新」入口）；有新版本时，版本弹窗可「下载并应用更新」；
 - `web/`、`assets/` 资源层热替换；程序层 / 运行时写入 `.new`，重启时替换；`models/`、`data/`、`logs/` 不动；应用失败会自动回滚；
