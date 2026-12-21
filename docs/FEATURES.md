@@ -1,15 +1,15 @@
-# TelaCanvas 功能说明（0.0.5）
+# TelaCanvas 功能说明（0.0.6）
 
 > 这份文档也在仓库根目录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/FEATURES.md>
 > 应用内点右上角/状态栏的**书本图标**可以看到同样的帮助内容。
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
-> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.5-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
+> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
 
 ## 0. 特色
 
 | 特色 | 说明 |
 |---|---|
-| **tela 本地推理** | 不用云 API：MiniMax-H3、Qwen-Image 2.1 与 MOSS-Image 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.5.25）随包分发 |
+| **tela 本地推理** | 不用云 API：MiniMax-H3、Qwen-Image 2.1、MOSS-Image 与 Krea 2 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.5.26）随包分发 |
 | **Sidecar 常驻进程** | Go 网关通过 C ABI 驱动一个常驻 sidecar，模型只加载一次；渲染/取消/释放显存都由网关调度，任务与显存串行，不会多任务抢爆 8G 卡 |
 | **采样预览** | H3 视频用 TAEH3 做多帧采样预览（每步最多 8 帧轮播，0.5.22）；Qwen-Image 2.1 / MOSS-Image 在采样阶段用模型 VAE 解码低分辨率预览；缺 TAEH3 时回退单帧 PCA |
 | **预设系统** | 底模 + 量化 + VAE + 采样参数打包成预设；内置 / 随包（官方 · 前缀）/ 我的三层；缺模型自动列出并可在应用内下载；预设可复制、改步数/cfg、挂 LoRA |
@@ -17,11 +17,14 @@
 | **超分 + 抽帧 + 配音** | 图片/视频超分（RelayVSR、SeedVR2 3B/7B）、视频首/当前/尾帧抽帧、MiniMax 音色库 + 台词合成，全部收在节点工具里 |
 | **视频续接** | 取源视频尾部合法锚点，续接新内容后裁掉重复帧，拼回完整视频 |
 | **生成增强** | 设置里可开「加强画质（SLG）」「加强提示词跟随（Guidance）」，默认关，需手动重启 |
-| **生成时超分** | 生成卡片里选「2×（3D Latent Upscaler）」，在采样中途抬升分辨率 |
+| **生成时二采** | 视频卡片里选「关闭 / 二采（预设）/ 2×（RefVSR）」，在采样中途抬升 latent 后继续采样；预设可用 `secondPass` 指定配方 |
 | **分层更新** | 程序层 / 资源层分开更新，应用内检查、下载应用、失败回滚 |
 | **Qwen-Image 2.1** | tela fork 原生支持文生图与单图参考编辑（INT8 Turbo，1K/2K）；4 个内置预设，支持 LoRA fold |
 | **MOSS-Image** | tela fork 原生文生图 + Edit LoRA 图片编辑；Qwen3.5-9B 文本编码器；内置 T2I / Edit 两个预设；8GB 可运行 |
-| **H3 性能与 CodecOPSD** | H3 预设可透传 `spark` / `stepCache` / `spectral` / `refTokens`；内置 CodecOPSD 参考剪枝预设（需相应 LoRA 与 `codec_gazer`） |
+| **Krea 2** | tela fork 原生文生图（Turbo 8 步 / Raw 52 步 CFG 3.5）+ 1–3 张参考图生成（Turbo 8 步）；Qwen3-VL 4B 编码器；INT8 ConvRot + 8GB 块流式；内置 3 个预设；权重适用 Krea 2 Community License（非 Apache-2.0） |
+| **MOSS-Image Spectrum** | MOSS 新增 ER-SDE 采样与 `--spectrum`（manual / adaptive 隐状态预测）/ `--skip-layer`；支持小 VAE `flux2-vae_small`；内置 T2I（adaptive）与 Edit（manual）两个 Spectrum 加速预设 |
+| **H3 负面提示词 / 多段进度** | H3 预设 CFG > 1 时必须填写负面提示词，卡片增加折叠输入框；sidecar 接入 `tela_get_progress_pass`，二采等多段任务进度连续映射 |
+| **H3 性能与 CodecOPSD** | H3 预设可透传 `spark` / `stepCache` / `spectral` / `refTokens`；合入 tela 0.5.26 的 H3 端到端加速；内置 CodecOPSD 参考剪枝预设（需相应 LoRA 与 `codec_gazer`） |
 | **自定义 LoRA** | 预设可填写自定义 LoRA 文件名、模式和强度；由引擎在运行时校验并显示错误；每个预设最多 2 个 LoRA |
 | **模型可搬** | 模型目录可指向外置 SSD，程序与模型分离；下载器中转/断点续传/进度恢复 |
 | **设备监控** | 顶部小组件实时显示显存/内存/温度，一键释放显存 |
@@ -31,6 +34,7 @@
 
 > 一块无限画布 + 本地 H3 推理。节点之间连线即“喂参考”，选预设即“选模型组合”，点生成后在卡片里看结果。
 > 模型不在安装包内，先在「设置 → 模型下载」补齐缺件。
+> 用户已确认（2026-12-21）：Qwen-Image 2.1 / MOSS-Image / Krea 2 image 系列、H3 video 冒烟通过。
 
 ## 1. 画布基础
 
@@ -57,12 +61,15 @@
 - **Ref2VA 全能编辑（INT8 / INT4）**：源视频 1 段 + 参考图 0–6 张；输出尺寸跟源视频（按界面分辨率档取像素量），源音轨直接保留；提示词走专门的六段式模板，预设自带可改写的示例和优化模板。
 - **Ideogram 4.6**：文生图 / 多图改图预设；用自然语言（中文/英文均可）和“第 N 张图”指代，不使用 `<Picture N>` 标签；模型另行下载，许可为非商业。
 - **Qwen-Image 2.1**：文生图（8 步 / 9 步·细节强化）与图片编辑（8 步 / 9 步·细节强化）4 个预设；INT8 Turbo，底模/文本编码器/VAE 在模型下载页补件；编辑预设用 `<imageN>` 引用参考图。单图参考编辑已验证，多图仍待系统验收。
+- **MOSS-Image**：文生图（SFT INT8、25 步 / 30 步）与图片编辑（Edit LoRA）；另有两个 Spectrum 加速预设（T2I：ER-SDE、CFG 2.5、小 VAE、adaptive；Edit：30 步 Euler、CFG 4、manual）；模型/编码器/VAE 在模型下载页补件。
+- **Krea 2**：文生图（Turbo 8 步 / Raw 52 步 CFG 3.5）与参考图生成（1–3 张 + Style Reference LoRA）3 个预设；底模/文本编码器/VAE/LoRA 在模型下载页补件；提示词用“第一张图/第二张图”指代参考图（不使用 `<imageN>`）。Raw 52 步预设已内置，CFG 3.5 需要负面提示词时可填写卡片输入框。
 
 ## 3. 图片
 
 - **文生图**：写提示词 → 选 T2I 预设 → 出 1–15 张；
 - **图片参考 / 改图**：连 1–9 张参考图，提示词里用 `<Picture 1>`… 指代；支持 H3-Image INT8 与 Qwen-Image 2.1 改图预设（Qwen 编辑预设用 `<imageN>`）；
 - **Ideogram 4.6**：文生图与多图改图，支持 snapback 锁未改像素（尺寸跟第一张参考图）；模型需另下，非商业许可；提示词按“第一张图/第二张图”自然语言描述。
+- **Krea 2**：文生图与参考图生成（参考图是视觉条件，输出是整张重新生成，不是遮罩重绘）；1–3 张参考图，Style Reference LoRA 强度 1.0；提示词用“第一张图/第二张图”指代。
 - 图片节点工具：
   - **放大（AI 超分）**：RelayVSR（快，×2/×4）或 SeedVR2 3B / 7B Sharp（慢、细节好）；缺模型会列清单并可「去下载」；
   - **裁剪**：框选区域生成新节点；
@@ -76,7 +83,8 @@
 
 - **文生视频**：提示词 + 时长/分辨率/比例；
 - **采样预览**：H3 视频生成中由 sidecar 取 TAEH3 多帧（每步最多 8 帧）轮播；需要可选模型 `taeh3_decoder_int8`，缺失时回退单帧 PCA；H3 预设统一加 `preview=auto:fps=4` 降低首尾帧场景的 TAE 显存。
-- **生成时超分**：视频卡片设置里选「关闭 / 2×（3D）」，采样中途抬起 latent，输出尺寸翻倍；按预设总步数自动拆两段（8 步→6+2、15 步→13+2，最后 2 步在高分辨率）；需要 Latent Upscaler 3D 模型（0.69GB）；长视频窗口、Viggle 重绘、带 DWD 适配器的预设会自动禁用。生成时超分只做 2×，不支持自定义倍率。
+- **生成时二采**：视频卡片设置里选「关闭 / 二采（预设）/ 2×（RefVSR）」，采样中途抬升 latent 后在更高分辨率继续采样（不是成片后的像素超分）；需要 Latent Upscaler 3D 模型（0.69GB）；按预设 `secondPass` 或默认 split 配方（如 8 步→6+2）执行；长视频窗口/长视频卡、Viggle 重绘、带 DWD 适配器的预设、spectral、续接会自动禁用并提示。只做 2×，不支持自定义倍率；长视频成片后请用视频超分。
+- **负面提示词**：普通图片 / 视频卡和长视频卡的提示词下方有折叠的「负面提示词（可选）」输入框；H3 预设 CFG > 1 时必须填写，否则报错并提示补填；Qwen-Image / MOSS / Krea 2 也可填写。
 - **生成增强**：设置 → 偏好设置里的「加强画质（SLG）」「加强提示词跟随（Guidance）」全局开关，默认关闭；只对 H3 视频生效，预设 CFG≤1 会自动按 4.5 跑；改完要手动重启网关和 sidecar；可能变慢，风险提示写在设置页。
 - **视频续接**：视频节点工具/右键「续接」，填续接秒数（2–30 秒，默认 6）+ 提示词（原文直传，不优化改写）；自动取源视频尾部锚点、裁掉重复帧并拼回原片；带预设的源视频沿用预设，导入/独立视频必须手选全能参考预设；实际长度按 17 帧对齐。
 - **首尾帧**：连 1–2 张图当首帧/尾帧；
@@ -141,6 +149,8 @@
 - 模型清单：包内 `MODELS.md` / `MODELS.json` 可交给 Agent 代下。
 - **生成时超分**：独立组件里需要安装 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB）；未安装时提交任务前会直接报错并提示去下载。
 - **Ideogram 4.6**：DiT、Qwen3-VL 编码器和 Flux.2 VAE 需单独下载；模型许可为非商业，下载前请确认用途。
+- **Krea 2**：需 `krea2_turbo_int8_convrot.safetensors`、`qwen3vl_4b_int8_convrot.safetensors`、`qwen_image_vae.safetensors` 与参考图生成用的 `krea2_style_reference.safetensors`；Raw 文生图预设另需 `krea2_raw_int8_convrot.safetensors`。权重适用 Krea 2 Community License（非 Apache-2.0，含营收门槛、内容与命名条款），下载前请阅读。
+- **MOSS-Image / Spectrum**：SFT 底模 + `qwen3.5_9b_int8_convrot.safetensors` + Flux.2 VAE；Spectrum 加速预设使用小 VAE `flux2-vae_small.safetensors`，Edit 预设另需 `moss_image_edit_lora_rank_64_bf16.safetensors`。
 
 ## 8. 设置
 
@@ -166,7 +176,7 @@
 - `--tela-spill-dir` / `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不足时的流式溢写目录（tela 0.5.21+）；
 - 这些是 tela 启动参数，不是预设/任务参数；改完要重启 TelaCanvas。
 
-## 9. 已知限制（0.0.5）
+## 9. 已知限制（0.0.6）
 
 - 模型权重不随包，首次使用必须下载；
 - 局部编辑目前是「蓝色蒙版图」路线，不是真正的 mask+canvas 重绘；
@@ -179,16 +189,18 @@
 - Qwen-Image 2.1 的蓝标图局部编辑可用，但仍是参考图编辑路线，不是引擎真 mask。
 - 长视频 60s / 5090 32G 真机及 720p 以上仍未验收；480p 的 26s / 6 窗实测总耗时约 1045s，画质受 480p 限制。
 - 长视频分窗模式的“接缝”目前按实测为准；超长/复杂分镜需要自行验证。参考图拖动排序只改参考顺序，不改变图本身。
-- MOSS-Image 在 8GB 卡上 1024² / 25 步 T2I 约 93s；Edit LoRA 1024² / 30 步约 293s。Edit LoRA 对不同源图/指令的泛化仍需验证；模型权重适用相应许可。
-- H3 的 `spark` / `stepCache` / `spectral` 为高级性能参数，可能与窗口化、部分调度器或采样器组合不兼容；按预设/引擎实际回退为准。
+- MOSS-Image 在 8GB 卡上 1024² / 25 步 T2I 约 93s、Edit LoRA 1024² / 30 步约 293s；Spectrum 加速预设 T2I 采样 46.18s（1.88×）、总 73.68s，Edit 采样 154.83s（1.85×）。Edit LoRA 对不同源图/指令的泛化仍需验证；未实现与 ComfyUI 插件等价的 ER-SDE solver-space bridge；社区模型未系统验证；模型权重适用相应许可。
+- Krea 2 在 8GB 卡上 992² / 8 步 T2I 约 22.5s、参考图生成约 43.0s；Raw 52 步预设已内置（992² / 52 步 CFG 3.5 实测 164.3s）；参考图生成是参考条件生成，不是 in-place 改图；真 mask 画布链路未接；多张参考组合、2K 与 ComfyUI 同 seed 数值对照未系统验证；权重适用 Krea 2 Community License。
+- H3 的 `spark` / `stepCache` / `spectral` 为高级性能参数，可能与窗口化、部分调度器或采样器组合不兼容；按预设/引擎实际回退为准。H3 预设 CFG > 1 必须填写非空负面提示词；窗口化 MultiDiffusion 与 CFG > 1 组合仍被引擎拒绝；`tela pull` / serve 新接口 / `--stop-preview` 暂未接入。
+- 30 系（sm_86）CUDA 内核已编入并通过 cubin/doctor 核验；本次用户冒烟覆盖 Qwen/MOSS/Krea 2 image 与 H3 video，Kevin（4060）未做 30 系真机复测；sm_121 需 ARM64/CUDA 12.9+ 单独构建。
 - TaoMate-RefVSR 标注 12GB+ 显存，8GB 卡未实跑；CodecOPSD 需要单独下载 CodecOPSD LoRA 并需要 patched AV 运行库。
 
 ## 10. 版本与更新
 
-- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
-- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.5 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
+- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5、0.0.5 → 0.0.6 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
+- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.6 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
 - 没有 `manifest.json` 的 Release 会回退为整包下载；也可以手动下载整包覆盖程序文件。
-- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.5-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
+- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
 - 长视频卡快速上手：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md>。
 
 ## 11. 术语
