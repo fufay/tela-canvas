@@ -72,6 +72,22 @@ Qwen-Image 2.1 的 4 个内置预设（文生图 8/9 步、图片编辑 8/9 步�
 - Qwen-Image 2.1 权重适用 **Qwen Research License**，商用需另行确认授权。
 - LoRA 走 `:fold`（不建议 `:branch`）。参考图编辑预设用 `<imageN>` 引用第 N 张图。
 
+## 2.2 Krea 2（0.0.6 新增）
+
+Krea 2 的 2 个内置预设（文生图 / 参考图生成，Turbo 8 步）需要以下文件；在应用内「设置 → 模型下载」补件即可：
+
+| 放到 | 文件 | 大小 | 下载 |
+|---|---|---:|---|
+| `models/diffusion_models/` | `krea2_turbo_int8_convrot.safetensors` | 13.49 GB | [HF镜像](https://hf-mirror.com/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_int8_convrot.safetensors) |
+| `models/text_encoders/` | `qwen3vl_4b_int8_convrot.safetensors` | 4.86 GB | [HF镜像](https://hf-mirror.com/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors) |
+| `models/vae/` | `qwen_image_vae.safetensors` | 0.25 GB | [HF镜像](https://hf-mirror.com/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors) |
+| `models/loras/` | `krea2_style_reference.safetensors`（参考图生成预设使用） | 0.46 GB | [HF镜像](https://hf-mirror.com/Comfy-Org/Krea-2/resolve/main/loras/krea2_style_reference.safetensors) |
+| `models/diffusion_models/` | `krea2_raw_int8_convrot.safetensors`（非蒸馏基模，Raw 52 步预设使用） | 13.49 GB | [HF镜像](https://hf-mirror.com/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_raw_int8_convrot.safetensors) |
+
+- 工作流原版文本编码器是 `qwen3vl_4b_fp8_scaled`，tela 不读 FP8，请使用 `qwen3vl_4b_int8_convrot`。
+- 底模/文本编码器均按 `dit=int8` / `text=int8`（INT8 ConvRot）加载；Turbo 使用 `--distilled on`，Raw 用 `--distilled off`（TelaCanvas 按文件名自动传）。Raw 预设为 52 步、CFG 3.5（空负向），官方建议最高 1024px（1MP）。
+- **许可**：Krea 2 权重适用 **Krea 2 Community License**（非 Apache-2.0，有营收门槛、内容过滤、AI 披露及分发展示许可副本等条款），全文见 `licenses/krea2-community-license.txt`；下载前请先阅读。
+
 ### 可选：H3 TAEH3 实时预览模型
 
 | 放到 | 文件 | 大小 | 下载 |
