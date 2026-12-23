@@ -1,9 +1,9 @@
-# TelaCanvas 功能说明（0.0.6）
+# TelaCanvas 功能说明（0.0.7）
 
 > 这份文档也在仓库根目录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/FEATURES.md>
 > 应用内点右上角/状态栏的**书本图标**可以看到同样的帮助内容。
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
-> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
+> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
 
 ## 0. 特色
 
@@ -11,6 +11,7 @@
 |---|---|
 | **tela 本地推理** | 不用云 API：MiniMax-H3、Qwen-Image 2.1、MOSS-Image 与 Krea 2 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.5.26）随包分发 |
 | **Sidecar 常驻进程** | Go 网关通过 C ABI 驱动一个常驻 sidecar，模型只加载一次；渲染/取消/释放显存都由网关调度，任务与显存串行，不会多任务抢爆 8G 卡 |
+| **多卡空闲调度** | 自动扫描 NVIDIA 卡与 CUDA 占用；每张空闲卡一个独立 sidecar worker，单任务单卡、多卡并发，共享待跑队列；外部 CUDA 进程占用的卡自动跳过，自家 sidecar 不计占用；顶部设备组件和设置→设备页显示总卡数 / 空闲数与逐卡状态（单卡布局保持原样） |
 | **采样预览** | H3 视频用 TAEH3 做多帧采样预览（每步最多 8 帧轮播，0.5.22）；Qwen-Image 2.1 / MOSS-Image 在采样阶段用模型 VAE 解码低分辨率预览；缺 TAEH3 时回退单帧 PCA |
 | **预设系统** | 底模 + 量化 + VAE + 采样参数打包成预设；内置 / 随包（官方 · 前缀）/ 我的三层；缺模型自动列出并可在应用内下载；预设可复制、改步数/cfg、挂 LoRA |
 | **一块画布** | 图片、视频、音频、文本、组自由连线，上游参考喂下游，所有结果都是一张卡片 |
@@ -24,12 +25,15 @@
 | **Krea 2** | tela fork 原生文生图（Turbo 8 步 / Raw 52 步 CFG 3.5）+ 1–3 张参考图生成（Turbo 8 步）；Qwen3-VL 4B 编码器；INT8 ConvRot + 8GB 块流式；内置 3 个预设；权重适用 Krea 2 Community License（非 Apache-2.0） |
 | **MOSS-Image Spectrum** | MOSS 新增 ER-SDE 采样与 `--spectrum`（manual / adaptive 隐状态预测）/ `--skip-layer`；支持小 VAE `flux2-vae_small`；内置 T2I（adaptive）与 Edit（manual）两个 Spectrum 加速预设 |
 | **H3 负面提示词 / 多段进度** | H3 预设 CFG > 1 时必须填写负面提示词，卡片增加折叠输入框；sidecar 接入 `tela_get_progress_pass`，二采等多段任务进度连续映射 |
+| **真遮罩局部重绘** | 「局部编辑」支持真遮罩 + 底图 + denoise 滑块；预设选「局部重绘（底模）」（Krea 2 / H3 / Qwen-Image 2.1 / MOSS-Image 底模预设），遮罩外保持底图 |
 | **H3 性能与 CodecOPSD** | H3 预设可透传 `spark` / `stepCache` / `spectral` / `refTokens`；合入 tela 0.5.26 的 H3 端到端加速；内置 CodecOPSD 参考剪枝预设（需相应 LoRA 与 `codec_gazer`） |
-| **自定义 LoRA** | 预设可填写自定义 LoRA 文件名、模式和强度；由引擎在运行时校验并显示错误；每个预设最多 2 个 LoRA |
+| **H3 渐进流 · INT8** | 新增 Cobijada H3 Hybrid 精炼 INT8 底模与「H3渐进流·INT8」Ref2VA 预设（15 步 er_sde、V2 渐进 Sigma、默认 8 秒/720p/16:9）；Singularity V2/V3 模型加入白名单；默认全尺寸质量/速度仍在验证（experimental） |
+| **H3 视频 Spark 默认开启** | 内置 H3 视频预设默认 `spark=on`（FL2VA / Ref2VA / FastH3 / Pika / Viggle / H3渐进流；H3-Image 图片预设不变）。**成本**：Spark 是默认 `topk=0.2` 的稀疏注意力近似，不是 dense 逐位等价，速度更快但可能损失细节/运动质量；需要严格复现时复制预设后关闭 |
+| **自定义 LoRA** | 预设可填写自定义 LoRA 文件名、模式和强度；由引擎在运行时校验并显示错误；每个预设最多 5 个 LoRA |
 | **模型可搬** | 模型目录可指向外置 SSD，程序与模型分离；下载器中转/断点续传/进度恢复 |
-| **设备监控** | 顶部小组件实时显示显存/内存/温度，一键释放显存 |
+| **设备监控** | 顶部小组件实时显示显存/内存/温度、GPU 卡数与闲置数，多卡时聚合显示并悬停看逐卡明细；一键释放显存 |
 | **长视频专用卡** | 最长 60s；默认整段提示词自动拆窗、H3 三段式用法、窗口参数/时间轴/参考作用域/多帧预览；预设没有 window 时自动使用参考窗口，直接显示窗口数 |
-| **Windows 管理面板** | `TelaCanvasPanel.exe`：启停/重启网关、查看日志、设置启动参数；窗口可收进托盘，不替代 `.bat` |
+| **Windows 管理面板** | `TelaCanvasPanel.exe`：Windows 唯一启动/重启入口；启停/重启网关、查看日志、设置启动参数；`data/panel.json` 保存参数；支持无界面 `--service` 更新重启；窗口可收进托盘，Windows 包不再带 bat/cmd |
 | **画布交互** | 拖动/缩放显示对齐参考线（不吸附）；参考内容支持拖动排序，Prompt 标签顺序同步 |
 
 > 一块无限画布 + 本地 H3 推理。节点之间连线即“喂参考”，选预设即“选模型组合”，点生成后在卡片里看结果。
@@ -75,7 +79,8 @@
   - **裁剪**：框选区域生成新节点；
   - **切图**：按行列切分；
   - **多角度**：基于当前图生成不同视角；
-  - **局部编辑**：涂蓝色蒙版 + 写修改要求，导出到画布再生成（蓝色半透明区域 = 待改区域）；蓝标图路线对 H3-Image 与 Qwen-Image 均可用，效果取决于提示词；
+  - **局部编辑（真遮罩）**：在「局部遮罩编辑」选「真遮罩重绘」，涂抹要重绘的区域，写修改要求并调整重绘强度 denoise（0.05–1.00），导出到画布后用 **局部重绘（底模）** 预设生成（Krea 2 / H3 / Qwen-Image 2.1 / MOSS-Image 的底模预设；参考图编辑预设不适用于遮罩、在真遮罩卡片上不显示）；引擎使用底图 + 黑白遮罩 + denoise，遮罩外保持底图，输出尺寸跟随底图。1.00 = 遮罩内完全重绘，越低越保留原图细节。
+  - **局部编辑（蓝标参考图）**：选「蓝标参考图」则把蓝色半透明标注图作为参考图交给模型；兼容所有预设，但模型可能重绘整张图、不保证遮罩外不变；其他家族（如 Ideogram）或想用参考图编辑时可用该路线。
   - **反推提示词**：生成一个文本节点，含描述当前图的提示词；
   - **存资产 / 下载 / 查看大图 / 锁定比例**。
 
@@ -144,6 +149,7 @@
 ## 7. 模型管理
 
 - **设置 → 模型下载**：扫描预设缺件；另列「独立组件（放大器 / 后期）」，含 RelayVSR ×2/×4 + Flash VAE、SeedVR2 3B/7B + EMA VAE、latent upscaler、ControlNet；
+- **模型下载列表**：按 DiT 主模型 / 文本编码器 / VAE / LoRA·适配器 / 放大模型 / 补丁·其他 分组并稳定排序；支持搜索（模型名 / 文件名 / 预设名）、按预设多选筛选、分组折叠、组内与当前筛选结果全选；独立组件同类别排序，已安装项排在最后。
 - 支持断点续传、进度恢复、取消；下载源优先国内可达（ModelScope）；
 - **模型目录**：设置 → 偏好设置 → 模型目录，可指向外置 SSD；保存后网关 + sidecar 自动重启，已下载模型需手动迁移；
 - 模型清单：包内 `MODELS.md` / `MODELS.json` 可交给 Agent 代下。
@@ -160,7 +166,7 @@
 | 模型下载 | 预设缺件 + 独立组件下载、下载引擎/并发 |
 | 偏好设置 | 模型目录、画布默认生图张数、选中自动居中、生成增强（加强画质 / 加强提示词跟随，需手动重启） |
 | 提示词 | 各类工作流的提示词模板（可改，改过的不会被升级覆盖） |
-| 设备性能 | 显存/内存/温度、进程列表、一键释放显存 |
+| 设备性能 | 显存/内存/温度、每卡调度状态（空闲 / 任务中 / 外部占用）与 sidecar/外部 PID、进程列表、一键释放显存 |
 
 ### Windows 管理面板 TelaCanvasPanel
 
@@ -176,31 +182,33 @@
 - `--tela-spill-dir` / `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不足时的流式溢写目录（tela 0.5.21+）；
 - 这些是 tela 启动参数，不是预设/任务参数；改完要重启 TelaCanvas。
 
-## 9. 已知限制（0.0.6）
+## 9. 已知限制（0.0.7）
 
+- 0.0.7 的 Windows 包不再附带 bat/cmd，必须通过 `TelaCanvasPanel.exe`（或自建命令行）启动；Panel 自身暂不进入 0.0.7 增量更新清单，升级到带 helper 的 Panel 需完整包/手动替换。
+- H3 渐进流默认 720p/8 秒全尺寸质量与速度、四卡实机多卡调度、真遮罩全尺寸画质（尤其 MOSS 随机 seed）仍待实测；四卡环境当前不可用。
 - 模型权重不随包，首次使用必须下载；
-- 局部编辑目前是「蓝色蒙版图」路线，不是真正的 mask+canvas 重绘；
+- 真遮罩局部重绘目前已支持 Krea 2 / H3 / Qwen-Image 2.1 / MOSS-Image 图片预设（引擎 canvas/mask/denoise）；Ideogram 仍走蓝标参考图；H3 视频遮罩未接。
 - MiniMax `whisper`（低语）/`fluent`（生动）情绪 2.8 不支持，未放进下拉；
 - Linux 版尚未发布；
 - 生成增强改完需手动重启网关和 sidecar 才生效；
 - 生成时超分不支持长视频窗口 / Viggle 重绘 / DWD 预设（卡片会自动禁用）；长视频请生成后再用视频超分。
 - 生成增强只对 H3 视频任务生效；生成时超分只支持 2×，不支持自定义目标尺寸。
-- Qwen-Image 2.1：4K 直出质量下降，产品路径走 2K + RelayVSR；真 mask 局部重绘未做；多图参考编辑尚未系统验收；text encoder `keep` 路径尚未在更大显存卡验证；模型权重适用 Qwen Research License。
-- Qwen-Image 2.1 的蓝标图局部编辑可用，但仍是参考图编辑路线，不是引擎真 mask。
+- Qwen-Image 2.1：4K 直出质量下降，产品路径走 2K + RelayVSR；真遮罩局部重绘已接（canvas/mask/denoise；CLI/sidecar 最小 256² 2 步冒烟通过，全尺寸画质待验收）；多图参考编辑尚未系统验收；text encoder `keep` 路径尚未在更大显存卡验证；模型权重适用 Qwen Research License。
+- Qwen-Image 2.1 的真遮罩局部编辑已可用（canvas/mask/denoise）；蓝标参考图路线仍保留。
 - 长视频 60s / 5090 32G 真机及 720p 以上仍未验收；480p 的 26s / 6 窗实测总耗时约 1045s，画质受 480p 限制。
 - 长视频分窗模式的“接缝”目前按实测为准；超长/复杂分镜需要自行验证。参考图拖动排序只改参考顺序，不改变图本身。
-- MOSS-Image 在 8GB 卡上 1024² / 25 步 T2I 约 93s、Edit LoRA 1024² / 30 步约 293s；Spectrum 加速预设 T2I 采样 46.18s（1.88×）、总 73.68s，Edit 采样 154.83s（1.85×）。Edit LoRA 对不同源图/指令的泛化仍需验证；未实现与 ComfyUI 插件等价的 ER-SDE solver-space bridge；社区模型未系统验证；模型权重适用相应许可。
-- Krea 2 在 8GB 卡上 992² / 8 步 T2I 约 22.5s、参考图生成约 43.0s；Raw 52 步预设已内置（992² / 52 步 CFG 3.5 实测 164.3s）；参考图生成是参考条件生成，不是 in-place 改图；真 mask 画布链路未接；多张参考组合、2K 与 ComfyUI 同 seed 数值对照未系统验证；权重适用 Krea 2 Community License。
-- H3 的 `spark` / `stepCache` / `spectral` 为高级性能参数，可能与窗口化、部分调度器或采样器组合不兼容；按预设/引擎实际回退为准。H3 预设 CFG > 1 必须填写非空负面提示词；窗口化 MultiDiffusion 与 CFG > 1 组合仍被引擎拒绝；`tela pull` / serve 新接口 / `--stop-preview` 暂未接入。
+- MOSS-Image 在 8GB 卡上 1024² / 25 步 T2I 约 93s、Edit LoRA 1024² / 30 步约 293s；Spectrum 加速预设 T2I 采样 46.18s（1.88×）、总 73.68s，Edit 采样 154.83s（1.85×）。真遮罩局部重绘已接（canvas/mask/denoise；CLI/sidecar 256² 2 步冒烟通过，全尺寸与 Spectrum 组合画质待验收）；Edit LoRA 对不同源图/指令的泛化仍需验证；未实现与 ComfyUI 插件等价的 ER-SDE solver-space bridge；社区模型未系统验证；模型权重适用相应许可。
+- Krea 2 在 8GB 卡上 992² / 8 步 T2I 约 22.5s、参考图生成约 43.0s；Raw 52 步预设已内置（992² / 52 步 CFG 3.5 实测 164.3s）；参考图生成是参考条件生成，不是 in-place 改图；真遮罩局部重绘已接（canvas/mask/denoise）；多张参考组合、2K 与 ComfyUI 同 seed 数值对照未系统验证；权重适用 Krea 2 Community License。
+- H3 的 `spark` / `stepCache` / `spectral` 为高级性能参数，可能与窗口化、部分调度器或采样器组合不兼容；按预设/引擎实际回退为准。**内置 H3 视频预设默认开启 Spark**（topk=0.2 稀疏注意力），以部分近似换速度，画质/动作细节可能变化，对画质敏感时可复制预设后关闭。H3 预设 CFG > 1 必须填写非空负面提示词；窗口化 MultiDiffusion 与 CFG > 1 组合仍被引擎拒绝；`tela pull` / serve 新接口 / `--stop-preview` 暂未接入。
 - 30 系（sm_86）CUDA 内核已编入并通过 cubin/doctor 核验；本次用户冒烟覆盖 Qwen/MOSS/Krea 2 image 与 H3 video，Kevin（4060）未做 30 系真机复测；sm_121 需 ARM64/CUDA 12.9+ 单独构建。
 - TaoMate-RefVSR 标注 12GB+ 显存，8GB 卡未实跑；CodecOPSD 需要单独下载 CodecOPSD LoRA 并需要 patched AV 运行库。
 
 ## 10. 版本与更新
 
-- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5、0.0.5 → 0.0.6 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
-- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.6 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
+- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5、0.0.5 → 0.0.6、0.0.6 → 0.0.7 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
+- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.7 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
 - 没有 `manifest.json` 的 Release 会回退为整包下载；也可以手动下载整包覆盖程序文件。
-- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
+- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
 - 长视频卡快速上手：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md>。
 
 ## 11. 术语
@@ -208,4 +216,4 @@
 - `<Picture N>` / `<Video N>` / `<Audio N>` / `<Text N>`：H3 提示词里引用第 N 个参考；`<imageN>`：Qwen 图片编辑预设的参考图标签；
 - Ref2VA：全能参考（Reference to Video + Audio）；
 - Viggle Remake：保结构的视频编辑/换主体；
-- Snapback：Ideogram 4.6 的像素级保背景；真 mask / canvas 局部重绘仍待接入。
+- Snapback：Ideogram 4.6 的像素级保背景；真遮罩局部重绘目前已接 Krea 2 / H3 / Qwen-Image 2.1 / MOSS-Image 图片预设；H3 视频遮罩未接。
