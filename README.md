@@ -5,9 +5,9 @@
 - Go 网关 + C++ sidecar + tela 本地推理引擎，Windows x64
 - **不需要** Node、Python、CUDA Toolkit；需要 NVIDIA 显卡与驱动
 - 模型不在安装包内，由应用内「模型下载」或 Agent 代下
-- 当前版本 **0.0.6**
+- 当前版本 **0.0.7**
 
-> **0.0.6 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.6](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.6)
+> **0.0.7 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.7](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.7)
 >
 > **长视频卡快速上手**：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
 
@@ -17,9 +17,19 @@
 |---|---|
 | 主仓（国内推荐） | <https://atomgit.com/Kevin911/tela-canvas> |
 | GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
-| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.6-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.6-updates.md) |
+| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.7-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) |
 
-发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.6-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.7-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+
+## 0.0.7 主要更新
+
+- **H3 渐进流 · INT8**：新增 Cobijada H3 Hybrid 精炼 INT8 底模登记与「H3渐进流·INT8」Ref2VA 预设（15 步 er_sde、V2 渐进 Sigma、默认 8 秒/720p/16:9）；同时补充 Singularity V2/V3 等模型白名单。渐进流预设默认全尺寸质量/速度仍在验证，当前按 experimental 提供。
+- **真遮罩局部重绘**：局部遮罩编辑支持真遮罩（原始底图 + 黑白 mask + denoise）；Krea 2 / H3-Image / Qwen-Image 2.1 / MOSS-Image 图片路径已接，遮罩外保持底图；预设自动改为「局部重绘（底模）」。
+- **多卡空闲调度与监控**：自动扫描 NVIDIA 卡与 CUDA 占用，空闲卡各起一个 sidecar worker，单任务单卡、多卡并发；顶部设备组件与设置→设备页显示总卡数、空闲数、逐卡状态；外部占用卡跳过，超分/拼接暂不纳入多卡池。
+- **Panel 成为 Windows 唯一启动/重启入口**：去掉 bat/cmd；`data/panel.json` 保存启动参数；Panel 新增无界面 `--service start|stop|restart|apply-update-and-restart|status`，更新重启由 Panel 停服、替换 `.new`、按 JSON 参数启动；更新时有任务运行中会拒绝重启。**Panel 自身暂不进入 0.0.7 增量更新清单，首次升级请使用完整包**。
+- **模型常驻与缓存**：Panel 模型空闲释放默认 0（不自动释放）；sidecar 按模型配置缓存，Krea 2/Qwen 换参数不再重载，Qwen 文本编码器 host 权重复用；移植 tela 上游 PR #507/#506，降低宿主内存误判与参考视频峰值内存。
+- **体验与性能**：内置 H3 视频预设默认开启 Spark（topk=0.2 稀疏注意力，速度换细节，可复制预设关闭）；画布生图默认 1k；预设 LoRA 上限 2→5；模型下载按类别分组、搜索、按预设筛选。
+- **修复**：H3-Image 切换底模阶段提示、真遮罩交互/提示词误导、MOSS 真遮罩横向条纹、Krea 2 1536×864 真遮罩 OOM、LoRA 上限/默认清晰度/模型缓存等；详见 `docs/0.0.7-updates.md`。
 
 ## 0.0.6 主要更新
 
@@ -37,7 +47,7 @@
 - **MOSS-Image 原生 T2I / Edit LoRA**：tela fork 新增 `mossimage` 家族与 Qwen3.5-9B 文本编码器，内置 MOSS 文生图和图片编辑两个预设；8GB 实测 1024² / 25 步 T2I 93.4s、512² / 8 步 Edit 26.8s。
 - **tela fork 升级到 0.5.25**：Qwen-Image 2.1 与 MOSS-Image 同编，ABI v5、CUDA 12.8；合入 0.5.24 / 0.5.25 上游的 RelayVSR、SeedVR2、Ideogram4、H3、Qwen3-VL 热路径修复及 H3 Spark+Spectral 修复；Windows 运行库补齐 AV DLL 与 `codec_gazer` 支持。
 - **H3 预设性能参数真正接通**：`spark` / `stepCache` / `spectral` / `refTokens` 现在会透传给 tela，修复 spark 选项前端有、后端未透传的问题；新增 CodecOPSD 参考剪枝预设。
-- **预设自定义 LoRA**：不再只允许已登记 adapter 白名单；可填写自定义 LoRA 文件名、模式和强度，由引擎在运行时校验并显示错误（每个预设仍最多 2 个 LoRA）。
+- **预设自定义 LoRA**：不再只允许已登记 adapter 白名单；可填写自定义 LoRA 文件名、模式和强度，由引擎在运行时校验并显示错误（每个预设最多 5 个 LoRA）。
 - **采样预览与修复**：Qwen-Image 2.1 / MOSS-Image 增加低分辨率采样预览；修复 MOSS VAE latent BN 灰雾、Edit 参考编码 BN、任务后显存释放、图片节点「再次运行」自引用等问题。
 
 ## 0.0.4 主要更新
@@ -59,7 +69,7 @@
 ## 0.0.2 主要更新
 
 - **视频续接**：视频节点工具/右键「续接」，填写续接秒数和提示词；自动取源视频尾部合法锚点，生成后把新段拼回原片，输出完整视频。
-- **生成增强**：设置 → 偏好设置新增「加强画质（SLG）」「加强提示词跟随（Guidance）」两个全局开关，默认关闭；打开后运行安装目录里的 `restart-service.cmd` 手动重启网关和 sidecar 才生效（不会自动重启）。
+- **生成增强**：设置 → 偏好设置新增「加强画质（SLG）」「加强提示词跟随（Guidance）」两个全局开关，默认关闭；打开后在 TelaCanvasPanel 里点「重启服务」手动重启网关和 sidecar 才生效（不会自动重启）。
 - **生成时超分**：视频卡片设置新增「生成时超分」关闭 / 2×（3D）；按预设自动拆两段采样；长视频窗口、Viggle 重绘、带 DWD 适配器的预设自动禁用；需要先下载 Latent Upscaler 3D 模型。
 - **Ideogram 4.6**：新增文生图 / 多图改图预设（模型需另下，许可为非商业）。
 - **分层更新**：程序层 / 资源层分开更新，支持应用内检查、下载、应用更新与回滚。
@@ -70,15 +80,15 @@
 把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.6：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.6-win64.zip；
+请帮我安装 TelaCanvas 0.0.7：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.7-win64.zip；
     AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
-2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、models、启动（本机）.cmd 和 restart-service.cmd）。
+2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、models）。
 3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
 4. 不要自动启动服务；安装完成后告诉我：安装路径、包内 SHA256SUMS 是否校验通过、缺失了哪些文件。
 ```
 
-手动安装：下载 zip → 解压到任意目录（目录名建议 `TeleCanvas`）→ 双击 `启动（本机）.cmd`（首次会要求设置访问口令）→ 浏览器打开 <http://127.0.0.1:7416>。
+手动安装：下载 zip → 解压到任意目录（目录名建议 `TeleCanvas`）→ 双击 `TelaCanvasPanel.exe`（首次设置访问口令，“本机”模式）→ 点「启动服务」→ 浏览器打开 <http://127.0.0.1:7416>。
 
 详细步骤、端口、口令、杀软误报等见 **[INSTALL.md](INSTALL.md)**（仓库里在 `docs/INSTALL.md`，安装包内也有）。
 
@@ -88,21 +98,21 @@
 
 ### 方式 A：仅本机（最安全，默认推荐）
 
-双击 `启动（本机）.cmd`，等价于：
+打开 `TelaCanvasPanel.exe`，模式选「本机」、填访问口令，点「启动服务」。等价于：
 
-```bat
-set TELA_CANVAS_PASSCODE=你的口令
+```text
 TelaCanvas.exe --addr 127.0.0.1:7416 --auth passcode
 ```
+
+网关启动参数只保存在 `data/panel.json`；无面板/高级用户也可以直接运行上面的命令，但不推荐再维护 bat/cmd。
 
 浏览器打开 <http://127.0.0.1:7416>。只有本机能访问，不会被局域网扫到。
 
 ### 方式 B：局域网共享（家里/公司多台设备用）
 
-双击 `启动（局域网）.cmd`，等价于：
+在 `TelaCanvasPanel.exe` 里模式选「局域网」、填访问口令，点「启动服务」。等价于：
 
-```bat
-set TELA_CANVAS_PASSCODE=你的口令
+```text
 TelaCanvas.exe --addr 0.0.0.0:7416 --allow-remote --auth passcode
 ```
 
@@ -212,7 +222,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 - Windows 10/11 x64；NVIDIA 显卡（具体型号见下节「支持的显卡」），本包使用 CUDA 12.8 运行时（驱动 R570+）
 - 显存：8GB 可跑 INT4/INT8 主流程与超分；12GB+ 更稳；7B Sharp 超分 8GB 也能跑
 - 磁盘：程序 + 运行时约 1.6GB，模型按需 20–100GB
-- 端口：7416（可在 `start-gateway.bat` 改）
+- 端口：7416（可在 `TelaCanvasPanel` 的启动设置里改）
 
 ## 支持的显卡
 
@@ -241,6 +251,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 这些是 **tela 启动参数**，由网关在启动 tela/sidecar 时传入，**不是预设参数、也不是画布/任务参数**；改完要**重启 TelaCanvas** 才生效，不支持每个任务热切。
 
 - `--tela-vram-budget` / 环境变量 `TELA_CANVAS_TELA_VRAM_BUDGET`：显存上限（**默认 `auto`**，让 tela 按本机可用显存自己规划；需要限制时再手动设，如 `6gb`/`8gb`）。
+- `--tela-free-after` / 环境变量 `TELA_CANVAS_TELA_FREE_AFTER`：空闲多久释放模型显存（默认 `0`，即不自动释放，类似 ComfyUI；需要释放时设 `30m`/`60s`）；面板的「模型空闲释放」可直接设置。
 - `--tela-ram-budget` / 环境变量 `TELA_CANVAS_TELA_RAM_BUDGET`：主机内存上限（留空 = auto）。
 - `--tela-spill-dir` / 环境变量 `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不够时 tela 流式溢写的目录（需可写、建议 NVMe、预留足够空间；留空 = tela 默认）。
 - **`--tela-ram-budget` 与 `--tela-spill-dir` 是 tela 0.5.21 才有的参数**；如果你的 `runtime\bin\tela.exe --version` 低于 0.5.21，不要设这两项（只设 vram-budget）。
@@ -250,7 +261,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 ```text
 请按本机配置决定 TelaCanvas 的低显存/低内存启动参数（改完需重启 TelaCanvas 才生效）：
 1. 看显卡显存（nvidia-smi）和系统内存，再看磁盘空间；不要无脑把预算设到最小。
-2. 在启动脚本（start-gateway.bat / 启动*.cmd / start-gateway.sh）里设置环境变量，或在启动命令后加参数：
+2. 在 TelaCanvasPanel 的「附加参数」里设置（Linux 无面板时可在启动命令里设置环境变量）：
    - TELA_CANVAS_TELA_VRAM_BUDGET=auto（默认，全部档位都适用；要保守可设 6gb/8gb 等）
    - TELA_CANVAS_TELA_RAM_BUDGET=8gb（仅 tela 0.5.21+；内存紧张时设，留空=auto）
    - TELA_CANVAS_TELA_SPILL_DIR=D:\tela-spill（仅 tela 0.5.21+；必须是可写 NVMe，容量要够）
@@ -258,11 +269,11 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 4. 不要把这些写进预设或任务参数；它们只在 TelaCanvas 启动时传给 tela。
 ```
 
-`start-gateway.bat` / `start-gateway.sh` 里已留了注释示例（取消注释或直接改启动命令即可）。
+Windows 端启动参数统一在 Panel 的 `data/panel.json` / 启动设置里维护；Linux 脚本里保留注释示例。
 
 ## 更新策略
 
-0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.6 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.7 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
 
 - 启动后自动/手动检查更新（只查 AtomGit，状态栏版本号或「版本更新」入口）；有新版本时，版本弹窗可「下载并应用更新」；
 - `web/`、`assets/` 资源层热替换；程序层 / 运行时写入 `.new`，重启时替换；`models/`、`data/`、`logs/` 不动；应用失败会自动回滚；
