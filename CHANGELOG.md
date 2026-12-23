@@ -4,6 +4,8 @@
 >
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](docs/43-长视频卡快速上手.md)
 
+> ⚠️ **0.0.6 及更早版本升级 0.0.7**：请先把原安装目录 `TeleCanvas` 改名为 `TelaCanvas`，再解压 `TelaCanvas-0.0.7-win64.zip` 覆盖合并；直接解压会生成新目录，旧 `models/`、`data/`、`logs/` 留在旧目录。自定义安装目录可保持原名并合并。
+
 ## 0.0.7（2026-12-23）
 
 Windows x64。0.0.6 → 0.0.7 建议下载完整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）。本版起 Windows 不再附带 bat/cmd，由 `TelaCanvasPanel.exe` 统一启动和重启；应用内分层更新继续支持，但 Panel 自身暂不进入 0.0.7 增量清单。
