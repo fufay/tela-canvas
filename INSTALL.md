@@ -1,17 +1,21 @@
 # 安装 TelaCanvas 0.0.7（Windows x64）
 
-> 推荐让 Agent 代做安装；手动步骤在最后。安装包：`TeleCanvas-0.0.7-win64.zip`（含 tela fork 0.5.26 运行时与 ffmpeg，**不含模型**）。
+> 推荐让 Agent 代做安装；手动步骤在最后。安装包：`TelaCanvas-0.0.7-win64.zip`（含 tela fork 0.5.26 运行时与 ffmpeg，**不含模型**）。
 > 新增长视频卡的最短操作流程见 [长视频卡快速上手](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)。
+
+> ⚠️ **从 0.0.6 及更早版本升级必须先改目录名**
+>
+> 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.7-win64.zip` **解压覆盖（合并）到该目录**；否则会生成新的 `TelaCanvas/`，旧 `models/`、`data/`、`logs/` 不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。
 
 ## 一、让 Agent 安装（推荐）
 
-把下面这段发给你的 Agent，把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
+把下面这段发给你的 Agent，把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TelaCanvas`）：
 
 ```text
 请帮我安装 TelaCanvas 0.0.7：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.7 下载 TeleCanvas-0.0.7-win64.zip；
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.7 下载 TelaCanvas-0.0.7-win64.zip；
    国内 AtomGit 为主，GitHub 镜像 https://github.com/fufay/tela-canvas 备用。
-2. 解压到 <安装目录>，解压后应得到 TeleCanvas 目录（含 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、licenses、models）。
+2. 解压到 <安装目录>，解压后应得到 TelaCanvas 目录（含 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、licenses、models）。
 3. 用包内 SHA256SUMS 校验（PowerShell: Get-FileHash 或 certutil -hashfile），确认 zip 的 sha256。
 4. 检查 runtime/bin 中存在：tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
 5. 不要自动启动服务、不要设置开机自启；装完把安装路径、校验结果、缺失文件列表告诉我。
@@ -21,8 +25,8 @@ Agent 需要更多上下文时，让它读本文件与仓库 README。
 
 ## 二、手动安装
 
-1. 下载 `TeleCanvas-0.0.7-win64.zip`（Releases → v0.0.7）；
-2. 解压到任意目录，建议目录名 `TeleCanvas`，**路径不要含中文/空格**；
+1. 下载 `TelaCanvas-0.0.7-win64.zip`（Releases → v0.0.7）；
+2. 解压到任意目录，建议目录名 `TelaCanvas`，**路径不要含中文/空格**；
 3. 双击 `TelaCanvasPanel.exe`：
    - 首次填写访问口令（至少 6 位，记牢；局域网访问需要）；
    - 模式选「本机」，点「启动服务」；
@@ -54,7 +58,7 @@ models/
 ## 四、目录说明
 
 ```
-TeleCanvas/
+TelaCanvas/
   TelaCanvas.exe        网关（内嵌 Web UI、预设、提示词模板）
   TelaCanvasPanel.exe   Windows 唯一启动/重启入口（窗口/托盘；启停、日志、启动设置）
   web/                  外置前端资源
