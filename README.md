@@ -7,6 +7,10 @@
 - 模型不在安装包内，由应用内「模型下载」或 Agent 代下
 - 当前版本 **0.0.7**
 
+> ⚠️ **从 0.0.6 及更早版本升级到 0.0.7：必须先改目录名，再解压覆盖**
+>
+> 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.7-win64.zip` **解压覆盖（合并）到该目录**。直接解压会在旁边生成一个新的 `TelaCanvas/`，原来的 `models/`、`data/`、`logs/` 仍留在旧目录，不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。
+
 > **0.0.7 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.7](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.7)
 >
 > **长视频卡快速上手**：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
@@ -19,7 +23,7 @@
 | GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
 | 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.7-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) |
 
-发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.7-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+发布包在 **Releases** 里，文件名形如 `TelaCanvas-0.0.7-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
 
 ## 0.0.7 主要更新
 
@@ -77,18 +81,18 @@
 
 ## 安装（推荐：让 Agent 帮你装）
 
-把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
+把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TelaCanvas`）：
 
 ```text
 请帮我安装 TelaCanvas 0.0.7：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.7-win64.zip；
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TelaCanvas-0.0.7-win64.zip；
     AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
-2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、models）。
+2. 解压到 <安装目录>（解压后目录名应为 TelaCanvas，里面有 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、models）。
 3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
 4. 不要自动启动服务；安装完成后告诉我：安装路径、包内 SHA256SUMS 是否校验通过、缺失了哪些文件。
 ```
 
-手动安装：下载 zip → 解压到任意目录（目录名建议 `TeleCanvas`）→ 双击 `TelaCanvasPanel.exe`（首次设置访问口令，“本机”模式）→ 点「启动服务」→ 浏览器打开 <http://127.0.0.1:7416>。
+手动安装：下载 zip → 解压到任意目录（目录名建议 `TelaCanvas`）→ 双击 `TelaCanvasPanel.exe`（首次设置访问口令，“本机”模式）→ 点「启动服务」→ 浏览器打开 <http://127.0.0.1:7416>。
 
 详细步骤、端口、口令、杀软误报等见 **[INSTALL.md](INSTALL.md)**（仓库里在 `docs/INSTALL.md`，安装包内也有）。
 
@@ -277,7 +281,7 @@ Windows 端启动参数统一在 Panel 的 `data/panel.json` / 启动设置里�
 
 - 启动后自动/手动检查更新（只查 AtomGit，状态栏版本号或「版本更新」入口）；有新版本时，版本弹窗可「下载并应用更新」；
 - `web/`、`assets/` 资源层热替换；程序层 / 运行时写入 `.new`，重启时替换；`models/`、`data/`、`logs/` 不动；应用失败会自动回滚；
-- Release 没有 `manifest.json` 时退回整包下载；也可以直接下载完整的 `TeleCanvas-<版本>-win64.zip` 覆盖程序文件（保留 `models/`、`data/`、`logs/`）。
+- Release 没有 `manifest.json` 时退回整包下载；也可以直接下载完整的 `TelaCanvas-<版本>-win64.zip` 覆盖程序文件（保留 `models/`、`data/`、`logs/`）。
 
 ## 开发
 
