@@ -21,6 +21,7 @@ Windows x64。0.0.6 → 0.0.7 建议下载完整包覆盖程序文件（保留 `
 
 ### 修复
 
+- **升级路径自动迁移**：带此修复的 0.0.7 启动时会把 `settings.json` / `panel.json` 里旧的 `TeleCanvas` 绝对路径迁移到 `TelaCanvas`（仅在旧目录已消失且新目录存在时），避免改名后模型目录仍指向旧路径。
 - H3-Image 切换底模阶段提前提示；真遮罩交互、提示词误导（白色遮罩/蒙版）与 MOSS 横向条纹、Krea 2 1536×864 真遮罩 OOM；默认 1k、模型缓存与 sidecar 重复加载；详见 [docs/0.0.7-updates.md](docs/0.0.7-updates.md)。
 
 ### 说明
