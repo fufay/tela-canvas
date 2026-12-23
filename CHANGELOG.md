@@ -1,8 +1,30 @@
 # 更新记录
 
-> 0.0.6 详细更新记录（含实现与修复明细）：[docs/0.0.6-updates.md](docs/0.0.6-updates.md)
+> 0.0.7 详细更新记录（含实现与修复明细）：[docs/0.0.7-updates.md](docs/0.0.7-updates.md)
 >
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](docs/43-长视频卡快速上手.md)
+
+## 0.0.7（2026-12-23）
+
+Windows x64。0.0.6 → 0.0.7 建议下载完整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）。本版起 Windows 不再附带 bat/cmd，由 `TelaCanvasPanel.exe` 统一启动和重启；应用内分层更新继续支持，但 Panel 自身暂不进入 0.0.7 增量清单。
+
+### 新功能
+
+- **H3 渐进流 · INT8**：新增 Cobijada H3 Hybrid 精炼 INT8 底模与「H3渐进流·INT8」Ref2VA 预设（15 步 er_sde、V2 渐进 Sigma、默认 8 秒/720p/16:9）；Singularity V2/V3 等模型加入白名单。
+- **真遮罩局部重绘**：局部遮罩编辑支持原始底图 + 黑白 mask + denoise；Krea 2 / H3-Image / Qwen-Image 2.1 / MOSS-Image 图片路径可用，遮罩外保持底图；预设入口改为「局部重绘（底模）」。
+- **多卡空闲调度与多卡监控**：每张空闲卡一个 sidecar worker，单任务单卡、多卡并发；画布设备组件和设置→设备页统计总卡数、空闲数、逐卡状态；外部 CUDA 占用卡跳过。超分/拼接暂不纳入。
+- **Panel 单一启动/更新重启**：去掉 Windows bat/cmd，`data/panel.json` 为唯一启动参数源；Panel 增加无界面 `--service` 模式，网关更新重启由 Panel 停服、替换 `*.new`、按 JSON 参数启动；任务运行中拒绝重启。
+- **模型常驻/缓存**：模型空闲释放默认 0；sidecar 按模型配置缓存，Krea 2/Qwen 复用 host 权重，Qwen 编码器不再每张图重开；移植 tela PR #507/#506。
+- **体验**：H3 内置视频预设默认 Spark（稀疏近似，可在复制预设后关闭）；生图默认 1k；LoRA 上限 2→5；模型下载类别分组、搜索与按预设筛选。
+
+### 修复
+
+- H3-Image 切换底模阶段提前提示；真遮罩交互、提示词误导（白色遮罩/蒙版）与 MOSS 横向条纹、Krea 2 1536×864 真遮罩 OOM；默认 1k、模型缓存与 sidecar 重复加载；详见 [docs/0.0.7-updates.md](docs/0.0.7-updates.md)。
+
+### 说明
+
+- 完整细节见 [docs/0.0.7-updates.md](docs/0.0.7-updates.md)。
+- 未完成/限制：H3 渐进流默认 720p/8 秒全尺寸验证、四卡实机冒烟、Panel 自身增量自更新（0.0.7 首次需完整包）等见更新记录「未完成」。模型不随包。
 
 ## 0.0.6（2026-12-21）
 
