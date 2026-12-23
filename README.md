@@ -10,6 +10,12 @@
 > ⚠️ **从 0.0.6 及更早版本升级到 0.0.7：必须先改目录名，再解压覆盖**
 >
 > 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.7-win64.zip` **解压覆盖（合并）到该目录**。直接解压会在旁边生成一个新的 `TelaCanvas/`，原来的 `models/`、`data/`、`logs/` 仍留在旧目录，不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。
+> 带迁移修复的 0.0.7 包在启动时会自动把 `data/settings/settings.json` 和 `data/panel.json` 中旧的 `TeleCanvas` 绝对路径改到 `TelaCanvas`（仅当旧目录已不存在、新目录存在时）；但仍请按上面先改目录名再解压，避免生成第二个文件夹。
+>
+
+> ⚠️ **Windows 请用 `TelaCanvasPanel.exe` 启动，不要再用旧版 bat/脚本。**
+>
+> Panel 的模型空闲释放默认是 `0`（模型常驻、不自动卸载）。旧版 bat/脚本没有显式设置 `--tela-free-after 0`，空闲 **60 秒**就会释放模型显存，导致下一次生成重新加载模型、等待变慢；命令行启动请务必显式加 `--tela-free-after 0`。
 
 > **0.0.7 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.7](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.7)
 >
@@ -105,10 +111,10 @@
 打开 `TelaCanvasPanel.exe`，模式选「本机」、填访问口令，点「启动服务」。等价于：
 
 ```text
-TelaCanvas.exe --addr 127.0.0.1:7416 --auth passcode
+TelaCanvas.exe --addr 127.0.0.1:7416 --auth passcode --tela-free-after 0
 ```
 
-网关启动参数只保存在 `data/panel.json`；无面板/高级用户也可以直接运行上面的命令，但不推荐再维护 bat/cmd。
+网关启动参数只保存在 `data/panel.json`；无面板/高级用户也可以直接运行上面的命令，但必须显式带 `--tela-free-after 0`；不要再用旧版 bat/cmd 脚本启动。
 
 浏览器打开 <http://127.0.0.1:7416>。只有本机能访问，不会被局域网扫到。
 
@@ -117,7 +123,7 @@ TelaCanvas.exe --addr 127.0.0.1:7416 --auth passcode
 在 `TelaCanvasPanel.exe` 里模式选「局域网」、填访问口令，点「启动服务」。等价于：
 
 ```text
-TelaCanvas.exe --addr 0.0.0.0:7416 --allow-remote --auth passcode
+TelaCanvas.exe --addr 0.0.0.0:7416 --allow-remote --auth passcode --tela-free-after 0
 ```
 
 其他设备访问 `http://<本机IPv4>:7416`（`ipconfig` 查，例如 `192.168.1.23`）。
@@ -255,7 +261,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 这些是 **tela 启动参数**，由网关在启动 tela/sidecar 时传入，**不是预设参数、也不是画布/任务参数**；改完要**重启 TelaCanvas** 才生效，不支持每个任务热切。
 
 - `--tela-vram-budget` / 环境变量 `TELA_CANVAS_TELA_VRAM_BUDGET`：显存上限（**默认 `auto`**，让 tela 按本机可用显存自己规划；需要限制时再手动设，如 `6gb`/`8gb`）。
-- `--tela-free-after` / 环境变量 `TELA_CANVAS_TELA_FREE_AFTER`：空闲多久释放模型显存（默认 `0`，即不自动释放，类似 ComfyUI；需要释放时设 `30m`/`60s`）；面板的「模型空闲释放」可直接设置。
+- `--tela-free-after` / 环境变量 `TELA_CANVAS_TELA_FREE_AFTER`：空闲多久释放模型显存（默认 `0`，即不自动释放，类似 ComfyUI；需要释放时设 `30m`/`60s`）；面板的「模型空闲释放」可直接设置。**旧版脚本若不显式传 `--tela-free-after 0`，仍会在 60s 后释放；请用 Panel 启动或显式加该参数。**
 - `--tela-ram-budget` / 环境变量 `TELA_CANVAS_TELA_RAM_BUDGET`：主机内存上限（留空 = auto）。
 - `--tela-spill-dir` / 环境变量 `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不够时 tela 流式溢写的目录（需可写、建议 NVMe、预留足够空间；留空 = tela 默认）。
 - **`--tela-ram-budget` 与 `--tela-spill-dir` 是 tela 0.5.21 才有的参数**；如果你的 `runtime\bin\tela.exe --version` 低于 0.5.21，不要设这两项（只设 vram-budget）。
