@@ -7,6 +7,10 @@
 >
 > 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.7-win64.zip` **解压覆盖（合并）到该目录**；否则会生成新的 `TelaCanvas/`，旧 `models/`、`data/`、`logs/` 不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。
 
+> ⚠️ **Windows 请用 `TelaCanvasPanel.exe` 启动，不要用旧版 bat/脚本。**
+>
+> Panel 默认 `modelFreeAfter=0`，模型常驻；旧版 bat/脚本没有显式 `--tela-free-after 0` 时，空闲 **60 秒**会释放模型显存，下一次生成需要重新加载。命令行启动请显式加 `--tela-free-after 0`。
+
 ## 一、让 Agent 安装（推荐）
 
 把下面这段发给你的 Agent，把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TelaCanvas`）：
