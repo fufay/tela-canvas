@@ -1,8 +1,8 @@
 # 30 · 系统需要哪些模型（下载清单）
 
 > 这份清单是给**用户**和**代下载的 Agent**（DSH / Codex / WorkBuddy 等）看的：每个文件在哪下、多大、放到哪个目录、sha256 是多少。
-> 对应 tela **0.5.23（0.0.4 开发基线；0.0.3 包内为 0.5.22 fork）**。tela 升级后可能要重下部分组件，届时以应用内「设置 → 模型」页面提示为准。
-> 本文由 `tools/07-gen-model-list.py` 生成，改注册表/预设后重跑，不要手改。
+> 对应 tela **0.5.26（TelaCanvas 0.0.8）**。tela 升级后可能要重下部分组件，届时以应用内「设置 → 模型」页面提示为准。
+> 机器可读清单 `tools/models-manifest.json` 由 `tools/07-gen-model-list.py` 维护；§2.x、§3.3b 与 §8.3 为手工补充说明。改了注册表/预设后重跑生成器（见 §8.3）；§3 表格可能滞后，以下载页与 `MODELS.json` 为准。
 
 三种装法，任选一种：
 
@@ -12,7 +12,7 @@
 | **让 Agent 帮你下**（§4） | 应用内太慢 | Agent 可走 ModelScope（实测 21 MB/s，20 GB ≈ 16 分钟）或带代理走 HF 原链 |
 | **夸克网盘**（§6） | 开了会员、想一次拖完 | 会员提速；含公开渠道下不到的社区权重 |
 
-**空间预算**：只跑文生视频最小集 **42.3 GB**；7 个内置预设全要 **90.6 GB**；本文列的全部文件 **281.2 GB**（按需下，别全下）。
+**空间预算**：只跑文生视频最小集 **42.3 GB**；7 个内置视频预设全要 **90.6 GB**；本文列的全部文件 **281.2 GB**（按需下，别全下）。YuE2 带唱模型（0.0.8 新增）另需 **3.96 GB**（见 §2.3），ACE 纯音乐模型（0.0.8 新增）另需 **6.92 GB**（见 §2.4），均未计入本行预算。
 
 ---
 
@@ -88,6 +88,33 @@ Krea 2 的 2 个内置预设（文生图 / 参考图生成，Turbo 8 步）需�
 - 底模/文本编码器均按 `dit=int8` / `text=int8`（INT8 ConvRot）加载；Turbo 使用 `--distilled on`，Raw 用 `--distilled off`（TelaCanvas 按文件名自动传）。Raw 预设为 52 步、CFG 3.5（空负向），官方建议最高 1024px（1MP）。
 - **许可**：Krea 2 权重适用 **Krea 2 Community License**（非 Apache-2.0，有营收门槛、内容过滤、AI 披露及分发展示许可副本等条款），全文见 `licenses/krea2-community-license.txt`；下载前请先阅读。
 
+## 2.3 YuE2 文生带唱（0.0.8 新增）
+
+YuE2 的 `t2m` 音频预设只需要一个权重文件（内置 tokenizer、AR 语义模型、声学模型与 VAE 都在同一个 safetensors 里）；在应用内「设置 → 模型下载」或按下面的来源下载：
+
+| 放到 | 文件 | 大小 | 下载 / 许可 |
+|---|---|---:|---|
+| `models/diffusion_models/` | `yue2_3b_int8_convrot.safetensors` | 3.96 GB（3,960,938,800 B） | 应用内模型下载，或 [HF镜像](https://hf-mirror.com/Comfy-Org/YuE2/resolve/main/checkpoints/yue2_3b_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/YuE2/resolve/main/checkpoints/yue2_3b_int8_convrot.safetensors)；**CC-BY-NC-4.0，非商用** |
+
+- sha256：`96fe199377309001ed8cd26a944baeee8cc31a20ba7c36d1d3c0a7e1f4149db6`。
+- 画布新建独立的「音乐」卡片，填风格、歌词、1–240 秒时长和可选种子；中英歌词都能唱，输出 mp3（48 kHz 立体声）。固定官方采样默认，不开放高级参数，也不支持纯音乐（由 §2.4 的 ACE 提供）/翻唱/ABC/参考音频；细节见 [docs/57-YuE2-带唱BGM支持决议.md](57-YuE2-带唱BGM支持决议.md)。
+- 模型不随安装包分发；`CC-BY-NC-4.0` 仅用于非商用，下载/使用前请确认自己的场景。
+
+## 2.4 ACE Music 文生纯音乐（0.0.8 新增）
+
+ACE Music 的 `t2m` 音频预设只需要一个权重文件（LM、prompt/lyrics 两个文本塔、DiT、音频解码器与 tokenizer 都在同一个 safetensors 里）；在应用内「设置 → 模型下载」或按下面的来源下载：
+
+| 放到 | 文件 | 大小 | 下载 / 许可 |
+|---|---|---:|---|
+| `models/diffusion_models/` | `ace_music_v1_flash_int8_convrot.safetensors` | 6.92 GB（6,916,029,163 B） | 应用内模型下载，或 [ModelScope](https://modelscope.cn/models/Comfy-Org/ACE-Music-V1-Flash/resolve/master/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors)；**ACE Music v1 Flash Community License** |
+
+- sha256：`488199ccb20e60b094a89b4f0a1e3a1d490a474e82eafe81ccb7c8baaa7fa71f`。
+- 音乐卡切到「纯音乐 · ACE」（或创建菜单「纯音乐」），填风格、1–600 秒时长（默认 240）和可选种子；无歌词，输出 mp3（48 kHz 立体声）。固定 `ab3`、15 步、CFG 1，不开放高级参数；不做带唱/翻唱/参考音频/ABC。600 秒是官方 10 分钟上限。细节见 [docs/58-ACE-Music-Flash-文生纯音乐支持计划.md](58-ACE-Music-Flash-文生纯音乐支持计划.md)。
+- 8GB 显卡：官方要求 staged（同一时间只驻留一个 worker）；tela 按 LM → prompt/lyrics 文本塔 → DiT → 解码器分阶段驻留，1 秒全链测试峰值约 4.12 GiB（RTX 4060 Laptop 8GB）；用户 240 秒生成冒烟通过，600 秒长曲尚未实测。
+- **许可**：引擎代码来自 ACE Music 官方仓库（Apache-2.0），权重适用 **ACE Music v1 Flash Community License**（非开源；年营收首次超过 50 万美元需在 30 天内书面告知，已有使用可继续 90 天，之后继续使用需单独书面许可；以音乐生成为主要目的的对外服务无论营收多少都需单独书面许可，具体例外见许可全文）。全文见 `licenses/ace-music-v1-flash-community-license.txt`，代码许可见 `licenses/ace-music-code-LICENSE-APACHE-2.0.txt`；下载/使用前请完整阅读。
+- **署名**：许可要求产品在音乐创建/播放界面展示可点击的「ACE Music」→ <https://acemusic.ai>，并在 README/项目页展示；本项目已补齐音乐卡/播放卡片与模型下载页的署名，tela CLI `--version`/`--help` 也已加署名（无 about/credits 页）。
+- 模型不随安装包分发；下载/使用前请确认自己的场景符合上述社区许可。
+
 ### 可选：H3 TAEH3 实时预览模型
 
 | 放到 | 文件 | 大小 | 下载 |
@@ -98,7 +125,7 @@ Krea 2 的 2 个内置预设（文生图 / 参考图生成，Turbo 8 步）需�
 
 ---
 
-## 3. 完整清单（应用内下载页登记的 47 条）
+## 3. 下载清单（应用内下载页登记，按类别；另有 YuE2 / ACE 见 §2.3 / §2.4）
 
 `加速源` 打 ✅ 的表示 ModelScope 上有同一个文件（同仓库同路径），国内直连通常比 hf-mirror 快一个数量级；没有的只能走 hf-mirror（慢）或 HF 原链（需代理）。下载后按 §8.1 的 sha256 校验，ModelScope 和 HF 是同一份文件。
 
@@ -240,7 +267,7 @@ Agent 只拿到这份 MD 也能干活；如果它能读文件，让它直接读�
 
 ## 5. 公开渠道下不到的（需手动放置 / 走夸克盘）
 
-下面这些**应用内下载页也下不到**（没有可核实的公开直链），只能靠别人给文件、或从夸克盘拿。都可以不装，不影响出片。
+下面这些**应用内下载页也下不到**（没有可核实的公开直链），只能靠别人给文件、或从夸克盘拿；使用引用它们的预设（如 H3渐进流·INT8、FastH3 8 步）时才需要。
 
 | 放到 | 文件 | 大小 | 说明 |
 |---|---|---:|---|
@@ -248,6 +275,7 @@ Agent 只拿到这份 MD 也能干活；如果它能读文件，让它直接读�
 | `models/diffusion_models/` | `fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors` | 22.13 GB | FastVideo DMD2 8 步蒸馏 |
 | `models/diffusion_models/` | `fasth3_omniref_8step_pruned_int8_convrot.safetensors` | 约 21.0 GB | tela 官方支持；未实测 |
 | `models/diffusion_models/` | `DasiwaMinimaxH3_dasiwaREF2VAHybridV1_0.safetensors` | 20.97 GB | 社区 hybrid；AutoDL 实测可跑 |
+| `models/diffusion_models/` | `Cobijada_H3_Hybrid精炼int8.safetensors` | 20.97 GB | H3渐进流·INT8 预设用；社区转换版，无公开来源，需手动放置 |
 | `models/loras/` | `codecopsd_minimax_h3_ref2va.safetensors` | — | 只在 --ref-tokens codec 时用；UI 未接 |
 | `models/loras/` | `minimax_h3_dmad_full_dareties_v4_step600_comfy_fro.safetensors` | 0.96 GB | 加速 LoRA |
 | `models/loras/` | `minimax_h3_turbo_v4_step600_ema_DasiwaREF2VAHybridV1_0_curveproj1025_compat_v001.safetensors` | 0.79 GB | 加速 LoRA |
@@ -367,6 +395,8 @@ manualOnly[] 无公开来源、需手动放置的文件
 ### 8.3 这份清单怎么来的
 
 - 文件清单、落盘目录、sha256 取自 `internal/modeldownload/registry.go`；预设需求取自 `internal/presets/builtin/*.json` 的 `base` 段。
-- 精确大小取自 hf-mirror 仓库元数据（HF LFS oid），并与注册表里的 sha256 逐条比对，不一致直接报错不生成。
-- ModelScope 可用性按各仓库文件列表逐个比对路径：26/43 条有同文件。
+- 精确大小取自 hf-mirror 仓库元数据（HF LFS oid），并与注册表里的 sha256 逐条比对；一致时用 HF 大小，不一致时保留 registry 的 sha256/大小并告警。
+- ModelScope 可用性按各仓库文件列表逐个比对路径：43/66 条有同文件。
 - 改了注册表/预设，重跑 `python3 tools/07-gen-model-list.py` 同步。
+- 2026-12-25：生成器补上 ACE / YuE2 元数据并重跑 `tools/models-manifest.json`（66 个文件、29 个内置预设，含音频预设）；docs/30 的 §2.x/§3.3b 手工章节保留，生成器只重写 manifest（`--manifest-only`），避免整篇重写。
+- 2026-12-25：上游漂移告警——5 个 H3 INT4 权重在 HF 上游的 sha256 已变化（`minimax-h3-fl2va-int4`、`minimax-h3-image-int4`、`minimax-h3-ref2va-int4`、`viggle-remake-swap-int4`、`viggle-remake-edit-int4`）；生成器保留 registry 的既有 sha256/大小，应用内下载仍按 registry sha 校验。此为既有问题记录，本次不改注册表/下载逻辑。
