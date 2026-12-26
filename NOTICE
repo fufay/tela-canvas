@@ -10,6 +10,11 @@ tela-canvas
    许可：Business Source License 1.1（BSL 1.1）
    全文见 licenses/tela-LICENSE.txt，第三方组件见 licenses/tela-THIRD_PARTY_NOTICES.txt
 
+   ACE Music 家族代码基于 ACE-Music 官方仓库
+   （https://github.com/ACE-Music/ACE-Music-V1-Flash，v0.4.1，Apache-2.0）；
+   许可证全文见 licenses/ace-music-code-LICENSE-APACHE-2.0.txt。
+   ComfyUI 的实现仅作只读参考（GPL-3.0），未复制其代码。
+
    使用门槛（对最终用户）：
      - 个人、非商业用途；
      - 经认可的高校/非营利机构用于非商业研究或教学；
@@ -26,16 +31,32 @@ tela-canvas
    （3 年内提供对应源码）见 licenses/ffmpeg-SOURCE-OFFER.txt；
    GPL 全文见 licenses/ffmpeg-GPL.txt。
 
-3. NVIDIA CUDA Runtime / cuBLASLt（cudart64_13.dll、cublasLt64_13.dll 等）
+3. NVIDIA CUDA Runtime / cuBLASLt（cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll 等）
    随 tela 发行包分发，按 NVIDIA 相应许可条款使用。
 
 4. 无限画布前端
    fork 自 basketikun/infinite-canvas（MIT），原始版权与许可声明见
    licenses/infinite-canvas-LICENSE.txt。
 
-5. MiniMax-H3 模型权重
+5. MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、ACE Music 等模型权重
    不在本发行包内，也不在 tela 软件许可范围内。
    由用户通过内置下载器自行获取，各自适用模型作者的许可条款。
+   其中 Krea 2（Krea 2 Raw / Krea 2 Turbo 及其量化版本）适用
+   Krea 2 Community License Agreement v.1（非 Apache-2.0：商业使用有营收门槛，
+   并要求内容过滤、AI 披露及分发展示许可副本/Notice）；全文见
+   licenses/krea2-community-license.txt。下载、使用或分发前请完整阅读该协议。
+   其中 ACE Music V1 Flash（ace_music_v1_flash_int8_convrot.safetensors）适用
+   ACE Music v1 Flash Community License Agreement（Copyright © 2026 TimeDomain, Inc.
+   All Rights Reserved），非开源：年营收首次超过 50 万美元需在 30 天内书面告知，
+   已有使用可继续 90 天，之后继续使用需单独书面许可；以音乐生成为主要目的的
+   对外服务需单独书面许可（具体例外见许可全文）。使用其权重的产品须在音乐创建/播放界面与项目页
+   展示可点击的「ACE Music」→ https://acemusic.ai。全文见
+   licenses/ace-music-v1-flash-community-license.txt。下载、使用或分发前请完整阅读。
+   ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License
+   Agreement, Copyright © 2026 TimeDomain, Inc. All Rights Reserved.
+   本项目已在音乐卡/播放卡片、模型下载页与 README 项目页展示可点击的
+   「ACE Music」→ https://acemusic.ai；tela CLI 的 --version/--help 输出展示
+   「ACE Music」与 https://acemusic.ai（无 about/credits 页）。
 
 6. TelaCanvasPanel（Windows 管理面板）
    使用 github.com/lxn/walk（BSD-3-Clause）、github.com/lxn/win（BSD-3-Clause）、
