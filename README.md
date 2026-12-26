@@ -1,23 +1,26 @@
 # TelaCanvas
 
-面向 **MiniMax-H3 / Qwen-Image 2.1 / MOSS-Image / Krea 2** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音，全部在一块画布上连节点完成。
+面向 **MiniMax-H3 / Qwen-Image 2.1 / MOSS-Image / Krea 2** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音、文生带唱、文生纯音乐，全部在一块画布上连节点完成。
 
-- Go 网关 + C++ sidecar + tela 本地推理引擎，Windows x64
+- Go 网关 + C++ sidecar + tela 本地推理引擎，Windows x64 / Linux x86_64
 - **不需要** Node、Python、CUDA Toolkit；需要 NVIDIA 显卡与驱动
 - 模型不在安装包内，由应用内「模型下载」或 Agent 代下
-- 当前版本 **0.0.7**
+- 当前版本 **0.0.8**
 
-> ⚠️ **从 0.0.6 及更早版本升级到 0.0.7：必须先改目录名，再解压覆盖**
+> ⚠️ **从 0.0.6 及更早版本升级：必须先改目录名，再解压覆盖**
 >
-> 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.7-win64.zip` **解压覆盖（合并）到该目录**。直接解压会在旁边生成一个新的 `TelaCanvas/`，原来的 `models/`、`data/`、`logs/` 仍留在旧目录，不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。
-> 带迁移修复的 0.0.7 包在启动时会自动把 `data/settings/settings.json` 和 `data/panel.json` 中旧的 `TeleCanvas` 绝对路径改到 `TelaCanvas`（仅当旧目录已不存在、新目录存在时）；但仍请按上面先改目录名再解压，避免生成第二个文件夹。
+> 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.8-win64.zip` **解压覆盖（合并）到该目录**。直接解压会在旁边生成一个新的 `TelaCanvas/`，原来的 `models/`、`data/`、`logs/` 仍留在旧目录，不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。
+> 已经是 0.0.7 的安装：直接下载 `TelaCanvas-0.0.8-win64.zip` 覆盖程序文件即可，`models/`、`data/`、`logs/` 保留。
+> 带迁移修复的 0.0.7 及之后的包在启动时会自动把 `data/settings/settings.json` 和 `data/panel.json` 中旧的 `TeleCanvas` 绝对路径改到 `TelaCanvas`（仅当旧目录已不存在、新目录存在时）；但仍请按上面先改目录名再解压，避免生成第二个文件夹。
 >
 
 > ⚠️ **Windows 请用 `TelaCanvasPanel.exe` 启动，不要再用旧版 bat/脚本。**
 >
 > Panel 的模型空闲释放默认是 `0`（模型常驻、不自动卸载）。旧版 bat/脚本没有显式设置 `--tela-free-after 0`，空闲 **60 秒**就会释放模型显存，导致下一次生成重新加载模型、等待变慢；命令行启动请务必显式加 `--tela-free-after 0`。
 
-> **0.0.7 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.7](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.7)
+> **Linux 版（0.0.8 首发）**：下载 `TelaCanvas-0.0.8-linux-x86_64.tar.gz`，解压后 `export TELA_CANVAS_PASSCODE=你的口令` 再运行 `./start-gateway.sh`（默认 `lan` 模式、端口 `6008`；仅本机可 `export TELA_CANVAS_MODE=local`，改端口用 `TELA_CANVAS_PORT`）。详见下方「Linux 安装」与 INSTALL.md。
+>
+> **0.0.8 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.8-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.8](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.8)
 >
 > **长视频卡快速上手**：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
 
@@ -27,9 +30,18 @@
 |---|---|
 | 主仓（国内推荐） | <https://atomgit.com/Kevin911/tela-canvas> |
 | GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
-| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.7-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.7-updates.md) |
+| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.8-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.8-updates.md) |
 
-发布包在 **Releases** 里，文件名形如 `TelaCanvas-0.0.7-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+发布包在 **Releases** 里：Windows `TelaCanvas-0.0.8-win64.zip`、Linux `TelaCanvas-0.0.8-linux-x86_64.tar.gz`。源码将在后续开放（包括 tela fork 的 Qwen / MOSS / Krea 2 / TAEH3 / YuE2 / ACE Music 改动）；当前仓库先放发行包、安装说明与许可。
+
+## 0.0.8 主要更新
+
+- **Linux x86_64 版首发**：新增 `TelaCanvas-0.0.8-linux-x86_64.tar.gz`；tela fork 0.6.1 自编（ABI v5、CUDA 12.8、`sm_75/86/89/120`），含 `libtela.so`/`tela`、Linux sidecar、Go 网关与 Web/资源层；`runtime/lib` 随包 CUDA 12 与 libstdc++/libgcc_s；启动脚本 `start-gateway.sh` 按 Panel 参数口径（默认 lan:6008，`TELA_CANVAS_PASSCODE` 必填）。
+- **反向代理/DDNS 兼容**：修复 Cookie 会话在反向代理（AutoDL/花生壳/frp 等）下 Host 不带端口导致的 `403 CSRF_ORIGIN` 误判；Windows 直连/局域网不变。
+- **YuE2 文生带唱 BGM**：tela fork 新增全新实现的 `yue2` 家族；TelaCanvas 新增音频预设、模型下载、`kind=audio` 任务与 sidecar mp3；画布新增独立「音乐」卡片（风格、歌词、1–240 秒、种子），不改现有音频/TTS 卡片。中英歌词、48 kHz 立体声 mp3；模型不随包（CC-BY-NC-4.0，约 3.96 GB）。
+- **ACE Music V1 Flash 文生纯音乐**：tela fork 新增 `ace_music` 家族（循环 Qwen3.5 LM + prompt/lyrics 文本塔 + 双向 DiT + 频谱解码器）；1–600 秒、固定 `ab3`/15 步/CFG 1、无歌词，48 kHz 立体声；音乐卡增加「带唱 · YuE2」/「纯音乐 · ACE」切换与创建菜单「纯音乐」入口，纯音乐隐藏歌词、AI 只写风格。模型 `ace_music_v1_flash_int8_convrot.safetensors`（约 6.92 GB，ACE Music v1 Flash Community License，非开源）不随包。纯音乐同样纳入 0.0.8（用户确认不升 0.0.9）。
+- **tela 引擎热升级到 0.6.1（2026-12-26，kevin 线上；版本号仍 0.0.8）**：合并上游 0.6.0/0.6.1（ABI 仍 v5），保留 Qwen-Image 2.1 / MOSS-Image / Krea 2 / YuE2 / ACE Music；带来统一内存账本、H3/RelayVSR 流式解码、H3 无损续接、多线程 tokenizer、UTF-8 路径、INT8 metadata 与 C ABI 并发修复。Windows/Linux 0.0.8 包已包含该版本；详见 `docs/0.0.8-updates.md`。
+- **验证**：YuE2 AR greedy 64 token 与 ComfyUI 0.49.0 一致，VAE raw 输出 RMS/peak 对齐，5 秒英文/中文与 240 秒请求均出 mp3；ACE 引擎测试套件 16 项通过，decoder 对 ComfyUI CPU F32 golden 4/32/160 帧 `max_abs ≤ 9.02e-7`，临时网关+sidecar 1 秒任务产出 42,285 B mp3（48 kHz 双声道 1.032 s）；sidecar/网关 E2E 通过。完整记录见 `docs/0.0.8-updates.md`；ACE 用户 240 秒冒烟通过，600 秒长曲与 YuE2 界面视觉验收待后续验证。
 
 ## 0.0.7 主要更新
 
@@ -90,15 +102,22 @@
 把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TelaCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.7：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TelaCanvas-0.0.7-win64.zip；
+请帮我安装 TelaCanvas 0.0.8：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TelaCanvas-0.0.8-win64.zip；
     AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
 2. 解压到 <安装目录>（解压后目录名应为 TelaCanvas，里面有 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、models）。
 3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
 4. 不要自动启动服务；安装完成后告诉我：安装路径、包内 SHA256SUMS 是否校验通过、缺失了哪些文件。
 ```
 
-手动安装：下载 zip → 解压到任意目录（目录名建议 `TelaCanvas`）→ 双击 `TelaCanvasPanel.exe`（首次设置访问口令，“本机”模式）→ 点「启动服务」→ 浏览器打开 <http://127.0.0.1:7416>。
+手动安装（Windows）：下载 zip → 解压到任意目录（目录名建议 `TelaCanvas`）→ 双击 `TelaCanvasPanel.exe`（首次设置访问口令，“本机”模式）→ 点「启动服务」→ 浏览器打开 <http://127.0.0.1:7416>。
+
+### Linux 安装
+
+1. 下载 `TelaCanvas-0.0.8-linux-x86_64.tar.gz` 并解压，进入 `TelaCanvas/`；
+2. `export TELA_CANVAS_PASSCODE='至少6位口令'`；默认 `lan` 模式监听 `0.0.0.0:6008`，仅本机可 `export TELA_CANVAS_MODE=local`，改端口用 `export TELA_CANVAS_PORT=xxxx`；
+3. 运行 `./start-gateway.sh`（后台：`setsid nohup ./start-gateway.sh > logs/start.out 2>&1 < /dev/null &`），浏览器打开 `http://<主机IP>:6008`（本机 `http://127.0.0.1:6008`）；防火墙放行对应端口；
+4. Linux 无 Panel，其余参数用 `TELA_CANVAS_CHECKPOINT`、`TELA_CANVAS_MODEL_FREE_AFTER`、`TELA_CANVAS_EXTRA_ARGS` 传入（字段含义与 Panel 一致）；重启用 `./restart-service.sh`。
 
 详细步骤、端口、口令、杀软误报等见 **[INSTALL.md](INSTALL.md)**（仓库里在 `docs/INSTALL.md`，安装包内也有）。
 
@@ -158,11 +177,11 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 
 ## 特色
 
-- **tela 本地推理**：MiniMax-H3 与 Qwen-Image 2.1 跑在本机 NVIDIA 显卡（BSL 1.1 引擎随包），不依赖云端；
+- **tela 本地推理**：MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、YuE2、ACE Music 跑在本机 NVIDIA 显卡（BSL 1.1 引擎随包），不依赖云端；
 - **Sidecar 常驻 + 显存串行**：常驻 C++ sidecar 只加载一次模型，渲染/取消/释放显存由网关调度，超分与生成共用一把 GPU 闸门，8G 卡也不会被多任务抢爆；
 - **采样预览**：H3 视频用 TAEH3 做多帧采样预览（0.5.22，每步最多 8 帧）；缺 TAEH3 模型时回退单帧 PCA；
 - **预设系统**：底模 + 量化 + VAE + 采样参数 = 预设；内置 / 随包（官方 · 前缀）/ 我的三层，缺件可应用内下载，预设可复制、改参数、挂 LoRA；
-- **一块画布**：图片/视频/音频/文本自由连线，参考即上游；裁剪、切图、超分、抽帧、配音都在节点工具里；
+- **一块画布**：图片/视频/音频/音乐/文本自由连线，参考即上游；裁剪、切图、超分、抽帧、配音都在节点工具里；
 - **模型可搬**：模型目录可指向外置 SSD，程序和模型分离；下载器支持断点续传与进度恢复；
 - **设备可见**：顶部小组件实时显示显存/内存/温度，一键释放显存。
 
@@ -170,7 +189,9 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 
 ## 功能
 
-画布节点：图片 / 视频 / 音频 / 文本 / 组，任意拖线组合。核心能力：
+> 0.0.8 新增：YuE2 文生带唱 BGM、ACE Music 文生纯音乐与画布独立「音乐」卡片，见 `docs/57-YuE2-带唱BGM支持决议.md`、`docs/58-ACE-Music-Flash-文生纯音乐支持计划.md`。
+
+画布节点：图片 / 视频 / 音频 / 音乐 / 文本 / 组，任意拖线组合。核心能力：
 
 - **文生图 / 改图**：H3-Image、Qwen-Image 2.1（INT8 Turbo，4 个内置预设，单图参考编辑）、MOSS-Image、Krea 2（Turbo 8 步文生图 / 1–3 张参考图生成；Raw 52 步文生图）与 Ideogram 4.6；H3 参考图最多 9 张
 - **文生视频 / 首尾帧 / 全能参考（Ref2VA）**：图片、视频、音频都可以当参考；支持 6 段参考音频
@@ -184,6 +205,8 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 - **视频超分**：视频节点工具/右键菜单，保留原音轨
 - **抽帧**：视频节点工具菜单取首帧/当前帧/尾帧
 - **音色 + 配音**：「音色」页用文字描述生成音色（MiniMax Speech 2.8），画布音频卡片写台词合成，带情绪/语速/力度/语气词
+- **YuE2 文生带唱**：画布新增独立的「音乐」卡片，只填风格、歌词、1–240 秒时长和可选种子；中英歌词，输出 mp3；固定官方采样默认，不做翻唱/参考音频（纯音乐由 ACE 条目单独提供）。模型需在应用内下载（`yue2_3b_int8_convrot.safetensors`，约 3.96GB，CC-BY-NC-4.0 非商用）
+- **ACE Music 文生纯音乐**：音乐卡切到「纯音乐 · ACE」（或创建菜单「纯音乐」），只填风格、1–600 秒时长和可选种子；无歌词，输出 mp3；固定 `ab3`/15 步/CFG 1，不做带唱/翻唱/参考音频/ABC。模型需在应用内下载（`ace_music_v1_flash_int8_convrot.safetensors`，约 6.92GB，ACE Music v1 Flash Community License 非开源）；模型不随包。
 - **设备监控**：顶部小组件显示显存/内存/温度，一键释放显存
 - **Windows 管理面板**：独立 `TelaCanvasPanel.exe`，启停/重启网关、查看日志、设置端口/口令/兜底底模，窗口可收起托盘；不替代 `.bat`
 - **模型管理**：应用内下载（预设缺件 + 独立超分组件）、自定义模型目录（可放外置 SSD）
@@ -197,7 +220,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 1. 应用内「设置 → 模型下载」：按预设缺件和独立组件逐个下载（支持断点、进度恢复）；
 2. 把 `MODELS.md` 甩给 Agent，让它按清单代下，或自己从网盘/夸克拷贝（模型来源与分享方式由作者在发布平台说明，本仓库不提供模型分发）。
 
-生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Qwen-Image 2.1 预设需要 `qwen_image_2.1_turbo_int8_convrot.safetensors`（约 7.26GB）、`qwen3vl_8b_int8_convrot.safetensors`（约 9.35GB）和 `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`（约 0.68GB）；它们都已登记在模型下载页。MOSS-Image 预设需要 `moss_image_sft_int8_convrot.safetensors`（约 5.4GB）、`qwen3.5_9b_int8_convrot.safetensors`（约 7.3GB）和 `moss_image_edit_lora_rank_64_bf16.safetensors`（约 0.3GB），VAE 复用 `flux2-vae.safetensors`。Krea 2 预设需要 `krea2_turbo_int8_convrot.safetensors`（约 13.5GB）、`qwen3vl_4b_int8_convrot.safetensors`（约 4.9GB）、`qwen_image_vae.safetensors`（约 0.25GB）和参考图生成用的 `krea2_style_reference.safetensors`（约 0.46GB），Raw 文生图预设另需 `krea2_raw_int8_convrot.safetensors`（约 13.5GB）；均已登记在模型下载页。H3 TAEH3 预览模型 `taeh3_decoder_int8.safetensors`（约 9.9MB，放 `vae_approx/`）是可选的。Ideogram 4.6、Qwen-Image 2.1、MOSS-Image、Krea 2 权重有各自的模型许可，下载与使用前请留意。
+生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Qwen-Image 2.1 预设需要 `qwen_image_2.1_turbo_int8_convrot.safetensors`（约 7.26GB）、`qwen3vl_8b_int8_convrot.safetensors`（约 9.35GB）和 `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`（约 0.68GB）；它们都已登记在模型下载页。MOSS-Image 预设需要 `moss_image_sft_int8_convrot.safetensors`（约 5.4GB）、`qwen3.5_9b_int8_convrot.safetensors`（约 7.3GB）和 `moss_image_edit_lora_rank_64_bf16.safetensors`（约 0.3GB），VAE 复用 `flux2-vae.safetensors`。Krea 2 预设需要 `krea2_turbo_int8_convrot.safetensors`（约 13.5GB）、`qwen3vl_4b_int8_convrot.safetensors`（约 4.9GB）、`qwen_image_vae.safetensors`（约 0.25GB）和参考图生成用的 `krea2_style_reference.safetensors`（约 0.46GB），Raw 文生图预设另需 `krea2_raw_int8_convrot.safetensors`（约 13.5GB）；均已登记在模型下载页。H3 TAEH3 预览模型 `taeh3_decoder_int8.safetensors`（约 9.9MB，放 `vae_approx/`）是可选的。YuE2 音乐卡片需要 `yue2_3b_int8_convrot.safetensors`（约 3.96GB，CC-BY-NC-4.0 非商用）；ACE 纯音乐需要 `ace_music_v1_flash_int8_convrot.safetensors`（6,916,029,163 B，放 `diffusion_models/`，ACE Music v1 Flash Community License，非开源）。Ideogram 4.6、Qwen-Image 2.1、MOSS-Image、Krea 2、YuE2、ACE Music 权重有各自的模型许可，下载与使用前请留意。
 
 模型目录可改：设置 → 偏好设置 → 模型目录，保存后网关与 sidecar 自动重启。
 
@@ -208,12 +231,12 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 | 组成 | 来源 | 许可 |
 |---|---|---|
 | TelaCanvas 自有代码（Go 网关、C++ sidecar、前端胶水） | 本项目 | **MIT**（见 `LICENSE`） |
-| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，随包 fork 0.5.26；含 Qwen-Image 2.1、MOSS-Image、Krea 2 与 TAEH3 预览） | [Sfumato AI](https://sfumato.ai) 的 tela（含本项目的 fork 改动） | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
+| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，当前 0.0.8 包为 fork 0.6.1（Windows/Linux）；含 Qwen-Image 2.1、MOSS-Image、Krea 2、TAEH3 预览、YuE2、ACE Music） | [Sfumato AI](https://sfumato.ai) 的 tela（含本项目的 fork 改动；ACE Music 家族代码基于 [ACE-Music 官方仓库](https://github.com/ACE-Music/ACE-Music-V1-Flash)，Apache-2.0） | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`）；ACE 代码许可见 `licenses/ace-music-code-LICENSE-APACHE-2.0.txt` |
 | **FFmpeg / ffprobe**（`runtime/bin`） | gyan.dev 2024-01-04 full_build | **GPL v3**（`licenses/ffmpeg-GPL.txt`；源码要约见 `licenses/ffmpeg-SOURCE-OFFER.txt`） |
 | CUDA 运行库（`cudart64_12.dll`、`cublas64_12.dll`、`cublasLt64_12.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（`licenses/NVIDIA-CUDA-EULA.txt`） |
 | 无限画布前端 | fork 自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) | MIT（`licenses/infinite-canvas-LICENSE.txt`） |
 | 随包预设（「官方 · 」前缀） | 本作者调优 | MIT |
-| **模型权重**（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
+| **模型权重**（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、YuE2、ACE Music V1 Flash、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
 
 tela 使用门槛（BSL 1.1 Additional Use Grant 摘要）：
 
@@ -225,18 +248,18 @@ tela 使用门槛（BSL 1.1 Additional Use Grant 摘要）：
 
 FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；本包只分发未修改的官方二进制。
 
-模型权重不在上述许可范围内，商用前请自行确认所用模型（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、LoRA、Ideogram 4.6 等）的许可。其中 Qwen-Image 2.1 权重适用 Qwen Research License，商用需另行确认授权；**Krea 2 权重适用 Krea 2 Community License**（非 Apache-2.0，含营收门槛、内容过滤、AI 披露及分发展示许可副本/Notice 条款；全文见 `licenses/krea2-community-license.txt`）。
+模型权重不在上述许可范围内，商用前请自行确认所用模型（MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、YuE2、ACE Music V1 Flash、LoRA、Ideogram 4.6 等）的许可。其中 Qwen-Image 2.1 权重适用 Qwen Research License，商用需另行确认授权；**Krea 2 权重适用 Krea 2 Community License**（非 Apache-2.0，含营收门槛、内容过滤、AI 披露及分发展示许可副本/Notice 条款；全文见 `licenses/krea2-community-license.txt`）。**ACE Music V1 Flash 权重适用 [ACE Music v1 Flash Community License](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)**（非开源；全文见 `licenses/ace-music-v1-flash-community-license.txt`）：年营收首次超过 50 万美元需在 30 天内书面告知，已有使用可继续 90 天，之后继续使用需单独书面许可；以音乐生成为主要目的的对外服务无论营收多少都需单独书面许可（具体例外见许可全文）。使用其权重的产品还须在音乐创建/播放界面与项目页展示可点击的 [ACE Music](https://acemusic.ai) 链接（本项目已补齐：音乐卡/播放卡片与模型下载页，tela CLI `--version`/`--help` 也已加署名；本仓库 README 已展示；无 about/credits 页）。
 
 ## 硬件与系统
 
-- Windows 10/11 x64；NVIDIA 显卡（具体型号见下节「支持的显卡」），本包使用 CUDA 12.8 运行时（驱动 R570+）
-- 显存：8GB 可跑 INT4/INT8 主流程与超分；12GB+ 更稳；7B Sharp 超分 8GB 也能跑
+- Windows 10/11 x64 / Linux x86_64（glibc 2.35+，Ubuntu 22.04 实测）；NVIDIA 显卡（具体型号见下节「支持的显卡」），本包使用 CUDA 12.8 运行时（驱动 R570+）
+- 显存：8GB 可跑 INT4/INT8 主流程与超分；12GB+ 更稳；7B Sharp 超分 8GB 也能跑；ACE 纯音乐按 LM → 文本塔 → DiT → 解码器分阶段驻留，8GB 可用（600 秒长曲未实测）
 - 磁盘：程序 + 运行时约 1.6GB，模型按需 20–100GB
-- 端口：7416（可在 `TelaCanvasPanel` 的启动设置里改）
+- 端口：Windows 默认 7416（可在 `TelaCanvasPanel` 的启动设置里改）；Linux 默认 6008（`TELA_CANVAS_PORT` 可改）
 
 ## 支持的显卡
 
-> 本表跟随 tela 版本更新，当前对应随包 tela fork 0.5.26。
+> 本表跟随 tela 版本更新，当前对应 0.0.8 包内 tela fork 0.6.1（Windows/Linux）。
 
 `tela` 只支持 NVIDIA 显卡。本包 fork 内置 **Turing / Ampere / Ada / Blackwell** 的 CUDA 内核（`sm_75` / `sm_86` / `sm_89` / `sm_120`）。0.0.2 及之前官方预编译包只含 `sm_86` / `sm_89` / `sm_120`；`sm_75` 以前需自行编译，本包已加入。`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
 
@@ -251,7 +274,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 | GTX 10 系及更早 | Pascal / Maxwell `sm_60` / `sm_61` / `sm_50` | GTX 1050–1080 Ti、GTX 9 系 | ❌ 不支持 |
 | 数据中心卡 | `sm_70` / `sm_80` / `sm_90` / `sm_100` | V100、A100、H100 / H200、B200 | ❌ 不支持 |
 
-- **Qwen-Image 2.1 / MOSS-Image / Krea 2 图片家族与 H3 使用同一套 CUDA 内核和显卡支持列表**：`sm_75` / `sm_86` / `sm_89` / `sm_120` 已编入本包，`sm_121`（DGX Spark）与 tela 上游一样需 ARM64 包 / 源码单独构建；能力清单里的 `architectures` 与 tela 支持列表一致（`sm_80` 不支持）。
+- **Qwen-Image 2.1 / MOSS-Image / Krea 2 图片家族、YuE2 / ACE Music 与 H3 使用同一套 CUDA 内核和显卡支持列表**：`sm_75` / `sm_86` / `sm_89` / `sm_120` 已编入本包，`sm_121`（DGX Spark）与 tela 上游一样需 ARM64 包 / 源码单独构建；能力清单里的 `architectures` 与 tela 支持列表一致（`sm_80` 不支持）。
 - 笔记本版 RTX 30 / 40 / 50 系与同名桌面卡架构相同，同样支持，只是显存更小。
 - 显存门槛见上一节：8GB 起步（INT4/INT8 主流程），12GB+ 更从容。
 - 不确定自己的卡：Windows 上执行 `nvidia-smi` 看型号，再对照上表。
@@ -279,15 +302,15 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 4. 不要把这些写进预设或任务参数；它们只在 TelaCanvas 启动时传给 tela。
 ```
 
-Windows 端启动参数统一在 Panel 的 `data/panel.json` / 启动设置里维护；Linux 脚本里保留注释示例。
+Windows 端启动参数统一在 Panel 的 `data/panel.json` / 启动设置里维护；Linux 端通过 `TELA_CANVAS_*` 环境变量与 `TELA_CANVAS_EXTRA_ARGS` 传入。
 
 ## 更新策略
 
-0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.7 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.8 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
 
 - 启动后自动/手动检查更新（只查 AtomGit，状态栏版本号或「版本更新」入口）；有新版本时，版本弹窗可「下载并应用更新」；
 - `web/`、`assets/` 资源层热替换；程序层 / 运行时写入 `.new`，重启时替换；`models/`、`data/`、`logs/` 不动；应用失败会自动回滚；
-- Release 没有 `manifest.json` 时退回整包下载；也可以直接下载完整的 `TelaCanvas-<版本>-win64.zip` 覆盖程序文件（保留 `models/`、`data/`、`logs/`）。
+- Release 没有 `manifest.json` 时退回整包下载；也可以直接下载完整的 `TelaCanvas-<版本>-win64.zip` 或 `TelaCanvas-<版本>-linux-x86_64.tar.gz` 覆盖程序文件（保留 `models/`、`data/`、`logs/`）。
 
 ## 开发
 
