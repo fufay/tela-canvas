@@ -41,6 +41,7 @@
 - **YuE2 文生带唱 BGM**：tela fork 新增全新实现的 `yue2` 家族；TelaCanvas 新增音频预设、模型下载、`kind=audio` 任务与 sidecar mp3；画布新增独立「音乐」卡片（风格、歌词、1–240 秒、种子），不改现有音频/TTS 卡片。中英歌词、48 kHz 立体声 mp3；模型不随包（CC-BY-NC-4.0，约 3.96 GB）。
 - **ACE Music V1 Flash 文生纯音乐**：tela fork 新增 `ace_music` 家族（循环 Qwen3.5 LM + prompt/lyrics 文本塔 + 双向 DiT + 频谱解码器）；1–600 秒、固定 `ab3`/15 步/CFG 1、无歌词，48 kHz 立体声；音乐卡增加「带唱 · YuE2」/「纯音乐 · ACE」切换与创建菜单「纯音乐」入口，纯音乐隐藏歌词、AI 只写风格。模型 `ace_music_v1_flash_int8_convrot.safetensors`（约 6.92 GB，ACE Music v1 Flash Community License，非开源）不随包。纯音乐同样纳入 0.0.8（用户确认不升 0.0.9）。
 - **tela 引擎热升级到 0.6.1（2026-12-26，kevin 线上；版本号仍 0.0.8）**：合并上游 0.6.0/0.6.1（ABI 仍 v5），保留 Qwen-Image 2.1 / MOSS-Image / Krea 2 / YuE2 / ACE Music；带来统一内存账本、H3/RelayVSR 流式解码、H3 无损续接、多线程 tokenizer、UTF-8 路径、INT8 metadata 与 C ABI 并发修复。Windows/Linux 0.0.8 包已包含该版本；详见 `docs/0.0.8-updates.md`。
+- **MOSS-Image LoRA 任意 rank**：不再写死 rank=64，按每层 LoRA A/B 实际 shape 读取（支持逐层不同 rank、部分层 LoRA），LoRA arena 按实际字节动态分配；读取 `adapter_config` 的 alpha 并按 `strength*alpha/rank` 应用。官方 rank64 与截断 rank16 测试通过；Qwen-Image 2.1 / Krea 2 / H3 走公共 LoRA stack，无固定 rank。
 - **验证**：YuE2 AR greedy 64 token 与 ComfyUI 0.49.0 一致，VAE raw 输出 RMS/peak 对齐，5 秒英文/中文与 240 秒请求均出 mp3；ACE 引擎测试套件 16 项通过，decoder 对 ComfyUI CPU F32 golden 4/32/160 帧 `max_abs ≤ 9.02e-7`，临时网关+sidecar 1 秒任务产出 42,285 B mp3（48 kHz 双声道 1.032 s）；sidecar/网关 E2E 通过。完整记录见 `docs/0.0.8-updates.md`；ACE 用户 240 秒冒烟通过，600 秒长曲与 YuE2 界面视觉验收待后续验证。
 
 ## 0.0.7 主要更新
