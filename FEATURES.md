@@ -24,7 +24,7 @@
 | **生成时二采** | 视频卡片里选「关闭 / 二采（预设）/ 2×（RefVSR）」，在采样中途抬升 latent 后继续采样；预设可用 `secondPass` 指定配方 |
 | **分层更新** | 程序层 / 资源层分开更新，应用内检查、下载应用、失败回滚 |
 | **Qwen-Image 2.1** | tela fork 原生支持文生图与单图参考编辑（INT8 Turbo，1K/2K）；4 个内置预设，支持 LoRA fold |
-| **MOSS-Image** | tela fork 原生文生图 + Edit LoRA 图片编辑；Qwen3.5-9B 文本编码器；内置 T2I / Edit 两个预设；8GB 可运行 |
+| **MOSS-Image** | tela fork 原生文生图 + Edit LoRA 图片编辑（任意 rank / 部分层，读取 `adapter_config` alpha）；Qwen3.5-9B 文本编码器；内置 T2I / Edit 两个预设；8GB 可运行 |
 | **Krea 2** | tela fork 原生文生图（Turbo 8 步 / Raw 52 步 CFG 3.5）+ 1–3 张参考图生成（Turbo 8 步）；Qwen3-VL 4B 编码器；INT8 ConvRot + 8GB 块流式；内置 3 个预设；权重适用 Krea 2 Community License（非 Apache-2.0） |
 | **MOSS-Image Spectrum** | MOSS 新增 ER-SDE 采样与 `--spectrum`（manual / adaptive 隐状态预测）/ `--skip-layer`；支持小 VAE `flux2-vae_small`；内置 T2I（adaptive）与 Edit（manual）两个 Spectrum 加速预设 |
 | **H3 负面提示词 / 多段进度** | H3 预设 CFG > 1 时必须填写负面提示词，卡片增加折叠输入框；sidecar 接入 `tela_get_progress_pass`，二采等多段任务进度连续映射 |
