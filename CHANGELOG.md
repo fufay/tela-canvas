@@ -26,6 +26,10 @@ Windows x64 / Linux x86_64。0.0.7 → 0.0.8 建议下载完整包覆盖程序�
 - **ACE Music V1 Flash 文生纯音乐**：tela fork 新增 `ace_music` 家族（24 层循环 Qwen3.5 LM、prompt/lyrics 0.8B 文本塔、24 层双向 DiT、频谱解码器 + centered ISTFT）；1–600 秒、固定 `ab3`/15 步/CFG 1、无歌词，48 kHz 立体声；TelaCanvas 增加音频预设、模型下载与任务参数；音乐卡增加「带唱 · YuE2」/「纯音乐 · ACE」切换与创建菜单「纯音乐」入口，纯音乐隐藏歌词、AI 只写风格。模型 `ace_music_v1_flash_int8_convrot.safetensors`（约 6.92 GB，ACE Music v1 Flash Community License，非开源）不随包。纯音乐同样纳入 0.0.8（用户确认不升 0.0.9）。
 - ACE 引擎测试套件 16 项通过；decoder 对 ComfyUI CPU F32 golden 4/32/160 帧 `max_abs ≤ 9.02e-7`；临时网关+sidecar 1 秒任务产出 42,285 B mp3（48 kHz 双声道 1.032 s）；用户 240 秒纯音乐生成冒烟通过，600 秒未实测；完整记录见 [docs/0.0.8-updates.md](docs/0.0.8-updates.md)。
 
+### 修复
+
+- **MOSS-Image LoRA 任意 rank**：不再写死 rank=64，按每层 LoRA A/B 实际 shape 读取（支持逐层不同 rank、部分层 LoRA），LoRA arena 按实际字节分配；读取 `adapter_config` 的 alpha 并按 `strength*alpha/rank` 应用。官方 rank64 与截断 rank16 的 `test_mossimage_moss_dit_model` 通过，rank64/alpha64 输出等价；Qwen-Image 2.1 / Krea 2 / H3 走公共 LoRA stack，无固定 rank。
+
 ### 说明
 
 - 完整细节见 [docs/0.0.8-updates.md](docs/0.0.8-updates.md)；0.0.7 待办总表已迁至 [docs/0.0.8-待办清单.md](docs/0.0.8-待办清单.md)。
