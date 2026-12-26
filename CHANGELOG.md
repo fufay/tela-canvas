@@ -1,10 +1,36 @@
 # 更新记录
 
-> 0.0.7 详细更新记录（含实现与修复明细）：[docs/0.0.7-updates.md](docs/0.0.7-updates.md)
+> 0.0.8 详细更新记录（含实现与修复明细）：[docs/0.0.8-updates.md](docs/0.0.8-updates.md)
 >
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](docs/43-长视频卡快速上手.md)
 
-> ⚠️ **0.0.6 及更早版本升级 0.0.7**：请先把原安装目录 `TeleCanvas` 改名为 `TelaCanvas`，再解压 `TelaCanvas-0.0.7-win64.zip` 覆盖合并；直接解压会生成新目录，旧 `models/`、`data/`、`logs/` 留在旧目录。自定义安装目录可保持原名并合并。
+> ⚠️ **0.0.7 及更早版本升级 0.0.8**：已经是 0.0.7 的直接解压 `TelaCanvas-0.0.8-win64.zip` 覆盖程序文件即可（保留 `models/`、`data/`、`logs/`）；从 0.0.6 及更早版本升级，请先把原安装目录 `TeleCanvas` 改名为 `TelaCanvas`，再解压覆盖合并。直接解压会生成新目录，旧 `models/`、`data/`、`logs/` 留在旧目录；自定义安装目录可保持原名并合并。
+
+## 0.0.8（2026-12-24；Linux 版 2026-12-26）
+
+Windows x64 / Linux x86_64。0.0.7 → 0.0.8 建议下载完整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）。本版新增 YuE2 文生带唱 BGM、ACE Music 文生纯音乐与画布独立「音乐」卡片。
+
+- **Linux x86_64 版首发**：新增 `TelaCanvas-0.0.8-linux-x86_64.tar.gz`；tela fork 0.6.1 自编（ABI v5、CUDA 12.8、`sm_75/86/89/120`），含 `libtela.so`/`tela`、Linux sidecar、Go 网关与 Web/资源层；`runtime/lib` 随包 CUDA 12 与 libstdc++/libgcc_s；启动脚本 `start-gateway.sh` 按 Panel 参数口径（默认 lan:6008，`TELA_CANVAS_PASSCODE` 必填）。
+- **反向代理/DDNS 兼容**：修复 Cookie 会话在反向代理下 Host 不带公网端口导致的 `403 CSRF_ORIGIN` 误判；跨站请求仍拒绝。
+
+### 2026-12-26 热升级：tela 0.6.1（版本号仍 0.0.8）
+
+- 合并上游 v0.6.0/v0.6.1（ABI 仍 v5），保留 Qwen-Image 2.1 / MOSS-Image / Krea 2 / YuE2 / ACE Music；`capabilities.TelaVersion` 更新为 0.6.1。
+- 统一内存账本/HostCapacity、WDDM/WSL2/NVML 加固；H3/RelayVSR 流式解码；H3 `--extend` 无损 latent；多线程 tokenizer；UTF-8 路径；INT8 scale/quant metadata 与 C ABI 并发修复。全量 CPU 132/132，GPU 烟测、旧 sidecar 协议与临时网关 E2E 通过。
+- 已部署 kevin：备份 `backup-before-tela061-20261226_120255`；新 `tela.dll` `7D10CA71…`、`tela.exe` `600CFC90…`、gateway `ec4b7e1e…`、capabilities `940FC4AA…`；生产 `tela.exe --version` = `sfumato tela 0.6.1 (abi v5)`。**0.0.8 正式安装包（Windows/Linux）已包含本次升级。**
+
+### 新功能
+
+- **YuE2 文生带唱 BGM**：tela fork 新增全新实现的 `yue2` 家族（AR 语义/ABC + dpm_2 声学 + Oobleck VAE）；TelaCanvas 增加音频预设、模型下载、`kind=audio` 任务与 sidecar mp3 输出；画布新增独立的「音乐」卡片（风格、歌词、1–240 秒时长、可选种子），不修改现有音频/配音卡片；支持取消、失败重试和刷新后恢复任务。中英歌词均可，固定官方采样默认，输出 48 kHz 立体声 mp3。模型 `yue2_3b_int8_convrot.safetensors`（约 3.96 GB，CC-BY-NC-4.0 非商用）不随包。
+- 引擎测试：5 秒英文/中文歌词、请求 240 秒均出 mp3；后端/前端测试与构建记录见 `docs/57-YuE2-带唱BGM支持决议.md`。
+- **ACE Music V1 Flash 文生纯音乐**：tela fork 新增 `ace_music` 家族（24 层循环 Qwen3.5 LM、prompt/lyrics 0.8B 文本塔、24 层双向 DiT、频谱解码器 + centered ISTFT）；1–600 秒、固定 `ab3`/15 步/CFG 1、无歌词，48 kHz 立体声；TelaCanvas 增加音频预设、模型下载与任务参数；音乐卡增加「带唱 · YuE2」/「纯音乐 · ACE」切换与创建菜单「纯音乐」入口，纯音乐隐藏歌词、AI 只写风格。模型 `ace_music_v1_flash_int8_convrot.safetensors`（约 6.92 GB，ACE Music v1 Flash Community License，非开源）不随包。纯音乐同样纳入 0.0.8（用户确认不升 0.0.9）。
+- ACE 引擎测试套件 16 项通过；decoder 对 ComfyUI CPU F32 golden 4/32/160 帧 `max_abs ≤ 9.02e-7`；临时网关+sidecar 1 秒任务产出 42,285 B mp3（48 kHz 双声道 1.032 s）；用户 240 秒纯音乐生成冒烟通过，600 秒未实测；完整记录见 [docs/0.0.8-updates.md](docs/0.0.8-updates.md)。
+
+### 说明
+
+- 完整细节见 [docs/0.0.8-updates.md](docs/0.0.8-updates.md)；0.0.7 待办总表已迁至 [docs/0.0.8-待办清单.md](docs/0.0.8-待办清单.md)。
+- 2026-12-24 14:40 已将含本功能的构建部署到 kevin 生产目录（备份 `backup-before-yue2-20261224_144017`）；随后源码版本号/文档升级为 0.0.8，**0.0.8 版本号构建已于 2026-12-24 15:14 重新构建并部署到 kevin（备份 `backup-before-0.0.8-20261224_151428`）**；ACE 纯音乐已部署（详细记录见 HANDOFF.md 与 docs/58），音乐卡/播放卡片、模型下载页与 tela CLI 已加可点击的 ACE Music 署名。0.0.8 正式发行包（Windows/Linux）与公共仓库/Release 已同步发布。界面视觉验收待用户自测。
+- 范围限制：YuE2 不做纯音乐（由 ACE 单独提供）、翻唱、ABC 输入/编辑、外部参考音频、两遍去人声、SheetSage2/MelBandRoformer 与高级参数；ACE 纯音乐不做带唱、翻唱、参考音频、ABC 与高级参数，600 秒为官方 10 分钟上限。
 
 ## 0.0.7（2026-12-23）
 
