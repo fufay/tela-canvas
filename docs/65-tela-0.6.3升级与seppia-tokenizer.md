@@ -53,9 +53,9 @@
 
 ## 4.3 Linux 0.0.9 发行包
 
-- 包：`_build/dist/TelaCanvas-0.0.9-linux-x86_64.tar.gz`，673,705,302 B（642M），sha256 `b72c1060671bb1be35fe32cf5530c1ed5a8855bcbba3c1138ac993bd75b61d11`，355 个 tar 条目；同目录 `.sha256` 与 `latest.json`。
+- 最终发布包：`_build/dist/TelaCanvas-0.0.9-linux-x86_64.tar.gz`，673,710,147 B，sha256 `e66a96f258c8ff88b707ea5768e8aebd99ccaa5f900d4fd31c085622185a0be3`，355 个 tar 条目；同目录 `.sha256`、`latest.json`。此前部署到 AutoDL 的构建为 673,705,302 B（sha256 `b72c1060…`），运行时相同、用户文档为 0.0.8。
 - 内容：gateway `dbe35cf5…`、`runtime/bin/tela`（`a4338b98…`）+ `runtime/bin/ffmpeg`（pin `e7e7fb30…`）、`runtime/lib/libtela.so`（`9d33bb0e…`）+ CUDA 13 库 + libstdc++/libgcc、`runtime/assets`、sidecar（`503eafb8…`）、Pi 1.12.0 Linux、`assets`（`telaVersion=0.6.3`）、`web`、licenses、docs、启动脚本。未含模型权重；`SHA256SUMS` 305 项逐项校验通过。
-- 说明：包内用户可见 `README.md`/`CHANGELOG.md`/`INSTALL.md`/`FEATURES.md` 仍沿用 0.0.8 文案，等正式公开 0.0.9 发布时统一同步；`VERSION` 与运行时/资源已是 0.0.9 / tela 0.6.3。
+- 说明：最终发布包内 `README.md`/`CHANGELOG.md`/`INSTALL.md`/`FEATURES.md` 已同步到 0.0.9；`VERSION` 与运行时/资源为 0.0.9 / tela 0.6.3。AutoDL 仍是此前 b72c1060 构建，未重部署最终包。
 
 ## 4.4 AutoDL 部署（0.0.9 包）
 
