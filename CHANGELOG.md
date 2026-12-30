@@ -1,10 +1,32 @@
 # 更新记录
 
-> 0.0.8 详细更新记录（含实现与修复明细）：[docs/0.0.8-updates.md](docs/0.0.8-updates.md)
+> 0.0.9 详细更新记录（含实现与修复明细）：[docs/0.0.9-updates.md](docs/0.0.9-updates.md)
 >
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](docs/43-长视频卡快速上手.md)
 
-> ⚠️ **0.0.7 及更早版本升级 0.0.8**：已经是 0.0.7 的直接解压 `TelaCanvas-0.0.8-win64.zip` 覆盖程序文件即可（保留 `models/`、`data/`、`logs/`）；从 0.0.6 及更早版本升级，请先把原安装目录 `TeleCanvas` 改名为 `TelaCanvas`，再解压覆盖合并。直接解压会生成新目录，旧 `models/`、`data/`、`logs/` 留在旧目录；自定义安装目录可保持原名并合并。
+> ⚠️ **0.0.8 及更早版本升级 0.0.9**：0.0.9 起使用 CUDA 13.4 运行时，要求 NVIDIA 驱动 **R580+**，请先升级驱动。已经是 0.0.8 的直接解压 `TelaCanvas-0.0.9-win64.zip` 覆盖程序文件即可（保留 `models/`、`data/`、`logs/`）；从 0.0.6 及更早版本升级，请先把原安装目录 `TeleCanvas` 改名为 `TelaCanvas`，再解压覆盖合并。
+
+## 0.0.9（2026-12-30）
+
+Windows x64 / Linux x86_64。0.0.8 → 0.0.9 建议下载完整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）。本版新增内置 Pi Harness、Kandinsky ImageSR 2.0 Flash 2B 图片超分，并升级到 tela 0.6.3（cu134）。
+
+### 新功能
+
+- **内置 Pi Harness**：画布内 Pi 面板与 Canvas MCP（画布/节点/连线/分组/生成流程/预设/提示词/资产/宿主动作）；支持自定义 OpenAI-compatible 模型与 API Key、图片输入、思考强度、Canvas 受控 skill、`@` 引用画布节点、生成/删除审批与停止。Pi standalone 1.12.0 随包；暂不支持 OAuth，部分 Pi TUI 命令/扩展/脚本 skill 不可用。详见 [docs/0.0.9-updates.md](docs/0.0.9-updates.md)。
+- **Kandinsky ImageSR 2.0 Flash 2B 图片超分**：图片超分新增「Kandinsky Flash 2B」×2/×4；模型 `Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors`（约 2.08GB）与 `kandinsky_flash_vae.safetensors`（约 168MB）不随包，需在应用内下载；4060 8GB 实测 768×512 ×4 约 18.6s、1024² ×4 约 40.7s。
+- **tela 引擎升级到 0.6.3（cu134）**：合并上游 v0.6.2/v0.6.3（ABI 仍 v5），保留 Qwen-Image 2.1 / MOSS-Image / Krea 2 / YuE2 / ACE Music / Kandinsky SR；带来 H3 step-cache/显存预算、多 guide/ref ledger、多 GPU Ring 加固、LoRA `:sigma=`/`:blocks=` gating、seppia tokenizer 等；要求 NVIDIA 驱动 R580+；Windows/Linux 0.0.9 包均已内置。
+- **Pi/画布体验**：卡片设置记忆、`@` 全量节点/缩略图/键盘导航/唯一短 ID、Skill 拖入限制与错误提示、节点右键菜单修正、自动生成审批与重复提交拦截。
+
+### 修复
+
+- 资源监控条手动「释放」现在同时释放显存和宿主内存（关闭全部空闲 sidecar 并归还 Go 堆页）；下一任务自动重启 sidecar。
+- Pi 写回提示词后已打开的图片/视频/音乐/长视频卡片输入框同步；Pi 看不了画布图片（模型未声明视觉输入）问题修复。
+- Pi 重复提交造成 GPU OOM、Skill 包拖入 JSON 截断/限制过严、`@` 列表显示不全、节点右键误开提示词面板等修复。
+
+### 说明
+
+- 完整细节、已知限制与验证记录见 [docs/0.0.9-updates.md](docs/0.0.9-updates.md)；Pi 方案见 [docs/63](docs/63-内置Pi-Harness接入方案.md)，tela 升级见 [docs/65](docs/65-tela-0.6.3升级与seppia-tokenizer.md)。
+- 模型权重仍不随包；Windows/Linux 0.0.9 正式包均包含 tela 0.6.3、CUDA 13.4 运行库、Pi standalone 与 ffmpeg。
 
 ## 0.0.8（2026-12-24；Linux 版 2026-12-26）
 

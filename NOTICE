@@ -65,3 +65,9 @@ tela-canvas
    licenses/golang-x-sys-LICENSE.txt、licenses/govaluate-LICENSE.txt。
 
 本发行包不提供任何模型权重文件。
+7. Pi coding agent（standalone binary，runtime/pi/）
+   来源：earendil-works/pi v1.12.0（https://github.com/earendil-works/pi）
+   Copyright (c) 2026 Earendil Inc.
+   许可：MIT；全文见 licenses/pi-LICENSE-MIT.txt。
+   随包分发的是 Pi standalone 二进制（含其运行时内置依赖），不需要用户安装 Node.js；
+   Pi 的会话、API key、model 配置和技能由用户本机 Pi 自行管理，TelaCanvas 网关不保存聊天或 API key。

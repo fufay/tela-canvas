@@ -1,8 +1,8 @@
 {
  "schema": "tela-canvas.models/1",
  "app": "tela-canvas",
- "telaVersion": "0.5.26",
- "generatedAt": "2026-12-25T21:57:39+08:00",
+ "telaVersion": "0.6.3",
+ "generatedAt": "2026-12-30T22:53:09+08:00",
  "modelsRoot": "models",
  "minimal": [
   {
@@ -105,6 +105,15 @@
   {
    "name": "H3 Ref2VA · 全能参考",
    "checkpoint": "minimax-h3-ref2va-int4.safetensors",
+   "shared": [
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+    "minimax_h3_video_vae_int8_convrot.safetensors",
+    "minimax_h3_audio_vae_fp32.safetensors"
+   ]
+  },
+  {
+   "name": "H3 Ref2VA · SingularityV3×10ErosMax TurboFusion 8s",
+   "checkpoint": "Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_TurboFusion8s_pruned_int8_convrot.safetensors",
    "shared": [
     "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
     "minimax_h3_video_vae_int8_convrot.safetensors",

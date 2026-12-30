@@ -1,22 +1,24 @@
-# TelaCanvas 功能说明（0.0.8）
+# TelaCanvas 功能说明（0.0.9）
 
 > 这份文档也在仓库根目录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/FEATURES.md>
 > 应用内点右上角/状态栏的**书本图标**可以看到同样的帮助内容。
 > 长视频卡快速上手：[docs/43-长视频卡快速上手.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)
-> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.8-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
+> 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.9-updates.md> · 简短摘要见仓库 `CHANGELOG.md`
 
 ## 0. 特色
 
 | 特色 | 说明 |
 |---|---|
-| **tela 本地推理** | 不用云 API：MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、YuE2 与 ACE Music 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.6.1；Windows/Linux 0.0.8 包内置） |
+| **tela 本地推理** | 不用云 API：MiniMax-H3、Qwen-Image 2.1、MOSS-Image、Krea 2、YuE2、ACE Music 与 Kandinsky SR 跑在本机 NVIDIA 显卡上，图片/视频/音频都在本地生成；tela 引擎（BSL 1.1，fork 0.6.3；Windows/Linux 0.0.9 包内置，CUDA 13.4） |
 | **跨平台发行** | Windows x64 与 Linux x86_64 发行包；Windows 用 TelaCanvasPanel，Linux 用等参数的 `start-gateway.sh`（默认 lan:6008，环境变量配置） |
 | **Sidecar 常驻进程** | Go 网关通过 C ABI 驱动一个常驻 sidecar，模型只加载一次；渲染/取消/释放显存都由网关调度，任务与显存串行，不会多任务抢爆 8G 卡 |
 | **多卡空闲调度** | 自动扫描 NVIDIA 卡与 CUDA 占用；每张空闲卡一个独立 sidecar worker，单任务单卡、多卡并发，共享待跑队列；外部 CUDA 进程占用的卡自动跳过，自家 sidecar 不计占用；顶部设备组件和设置→设备页显示总卡数 / 空闲数与逐卡状态（单卡布局保持原样） |
 | **采样预览** | H3 视频用 TAEH3 做多帧采样预览（每步最多 8 帧轮播，0.5.22）；Qwen-Image 2.1 / MOSS-Image 在采样阶段用模型 VAE 解码低分辨率预览；缺 TAEH3 时回退单帧 PCA |
 | **预设系统** | 底模 + 量化 + VAE + 采样参数打包成预设；内置 / 随包（官方 · 前缀）/ 我的三层；缺模型自动列出并可在应用内下载；预设可复制、改步数/cfg、挂 LoRA |
 | **一块画布** | 图片、视频、音频、音乐、文本、组自由连线，上游参考喂下游，所有结果都是一张卡片 |
+| **Pi Harness（0.0.9）** | 画布内 Pi 面板：自定义 OpenAI-compatible 模型/API Key、图片输入、思考强度、Canvas MCP 画布工具、Canvas 受控 skill、`@` 引用画布节点与生成/删除审批；Pi standalone 1.12.0 随包 |
 | **超分 + 抽帧 + 配音** | 图片/视频超分（RelayVSR、SeedVR2 3B/7B）、视频首/当前/尾帧抽帧、MiniMax 音色库 + 台词合成，全部收在节点工具里 |
+| **Kandinsky ImageSR（0.0.9）** | 图片超分新增「Kandinsky Flash 2B」放大器，支持 ×2 / ×4；主模型与 `kandinsky_flash_vae` 需下载；视频超分仍只有 RelayVSR / SeedVR2 |
 | **YuE2 带唱 BGM** | 独立的「音乐」卡片：风格 + 歌词 + 1–240 秒时长 + 可选种子 → 带唱歌曲 mp3；中英歌词；固定官方采样默认；不写进现有音频/配音卡片 |
 | **ACE 纯音乐** | 「音乐」卡片切到「纯音乐 · ACE」：风格 + 1–600 秒时长 + 可选种子 → 纯器乐 mp3；无歌词；固定 `ab3`/15 步/CFG 1；AI 只写风格；模型约 6.92GB，社区许可非开源 |
 | **视频续接** | 取源视频尾部合法锚点，续接新内容后裁掉重复帧，拼回完整视频 |
@@ -29,12 +31,12 @@
 | **MOSS-Image Spectrum** | MOSS 新增 ER-SDE 采样与 `--spectrum`（manual / adaptive 隐状态预测）/ `--skip-layer`；支持小 VAE `flux2-vae_small`；内置 T2I（adaptive）与 Edit（manual）两个 Spectrum 加速预设 |
 | **H3 负面提示词 / 多段进度** | H3 预设 CFG > 1 时必须填写负面提示词，卡片增加折叠输入框；sidecar 接入 `tela_get_progress_pass`，二采等多段任务进度连续映射 |
 | **真遮罩局部重绘** | 「局部编辑」支持真遮罩 + 底图 + denoise 滑块；预设选「局部重绘（底模）」（Krea 2 / H3 / Qwen-Image 2.1 / MOSS-Image 底模预设），遮罩外保持底图 |
-| **H3 性能与 CodecOPSD** | H3 预设可透传 `spark` / `stepCache` / `spectral` / `refTokens`；合入 tela 0.6.1 的 H3 端到端加速/流式解码改进；内置 CodecOPSD 参考剪枝预设（需相应 LoRA 与 `codec_gazer`） |
+| **H3 性能与 CodecOPSD** | H3 预设可透传 `spark` / `stepCache` / `spectral` / `refTokens`；合入 tela 0.6.3 的 H3 端到端加速/流式解码改进；内置 CodecOPSD 参考剪枝预设（需相应 LoRA 与 `codec_gazer`） |
 | **H3 渐进流 · INT8** | 新增 Cobijada H3 Hybrid 精炼 INT8 底模与「H3渐进流·INT8」Ref2VA 预设（15 步 er_sde、V2 渐进 Sigma、默认 8 秒/720p/16:9）；Singularity V2/V3 模型加入白名单；默认全尺寸质量/速度仍在验证（experimental） |
 | **H3 视频 Spark 默认开启** | 内置 H3 视频预设默认 `spark=on`（FL2VA / Ref2VA / FastH3 / Pika / Viggle / H3渐进流；H3-Image 图片预设不变）。**成本**：Spark 是默认 `topk=0.2` 的稀疏注意力近似，不是 dense 逐位等价，速度更快但可能损失细节/运动质量；需要严格复现时复制预设后关闭 |
 | **自定义 LoRA** | 预设可填写自定义 LoRA 文件名、模式和强度；由引擎在运行时校验并显示错误；每个预设最多 5 个 LoRA |
 | **模型可搬** | 模型目录可指向外置 SSD，程序与模型分离；下载器中转/断点续传/进度恢复 |
-| **设备监控** | 顶部小组件实时显示显存/内存/温度、GPU 卡数与闲置数，多卡时聚合显示并悬停看逐卡明细；一键释放显存 |
+| **设备监控** | 顶部小组件实时显示显存/内存/温度、GPU 卡数与闲置数，多卡时聚合显示并悬停看逐卡明细；一键释放显存/宿主内存 |
 | **长视频专用卡** | 最长 60s；默认整段提示词自动拆窗、H3 三段式用法、窗口参数/时间轴/参考作用域/多帧预览；预设没有 window 时自动使用参考窗口，直接显示窗口数 |
 | **Windows 管理面板** | `TelaCanvasPanel.exe`：Windows 唯一启动/重启入口；启停/重启网关、查看日志、设置启动参数；`data/panel.json` 保存参数；支持无界面 `--service` 更新重启；窗口可收进托盘，Windows 包不再带 bat/cmd |
 | **画布交互** | 拖动/缩放显示对齐参考线（不吸附）；参考内容支持拖动排序，Prompt 标签顺序同步 |
@@ -79,7 +81,7 @@
 - **Ideogram 4.6**：文生图与多图改图，支持 snapback 锁未改像素（尺寸跟第一张参考图）；模型需另下，非商业许可；提示词按“第一张图/第二张图”自然语言描述。
 - **Krea 2**：文生图与参考图生成（参考图是视觉条件，输出是整张重新生成，不是遮罩重绘）；1–3 张参考图，Style Reference LoRA 强度 1.0；提示词用“第一张图/第二张图”指代。
 - 图片节点工具：
-  - **放大（AI 超分）**：RelayVSR（快，×2/×4）或 SeedVR2 3B / 7B Sharp（慢、细节好）；缺模型会列清单并可「去下载」；
+  - **放大（AI 超分）**：RelayVSR（快，×2/×4）、SeedVR2 3B / 7B Sharp（慢、细节好）或 Kandinsky ImageSR 2.0 Flash 2B（×2/×4，0.0.9 新增）；缺模型会列清单并可「去下载」；
   - **裁剪**：框选区域生成新节点；
   - **切图**：按行列切分；
   - **多角度**：基于当前图生成不同视角；
@@ -188,6 +190,7 @@ AI 写歌在纯音乐模式只写风格（含中文风格说明），不写歌�
 - **Krea 2**：需 `krea2_turbo_int8_convrot.safetensors`、`qwen3vl_4b_int8_convrot.safetensors`、`qwen_image_vae.safetensors` 与参考图生成用的 `krea2_style_reference.safetensors`；Raw 文生图预设另需 `krea2_raw_int8_convrot.safetensors`。权重适用 Krea 2 Community License（非 Apache-2.0，含营收门槛、内容与命名条款），下载前请阅读。
 - **MOSS-Image / Spectrum**：SFT 底模 + `qwen3.5_9b_int8_convrot.safetensors` + Flux.2 VAE；Spectrum 加速预设使用小 VAE `flux2-vae_small.safetensors`，Edit 预设另需 `moss_image_edit_lora_rank_64_bf16.safetensors`。
 - **ACE Music**：`ace_music_v1_flash_int8_convrot.safetensors`（6.92GB，放 `diffusion_models/`）；权重适用 ACE Music v1 Flash Community License（非开源，含营收告知/书面许可与对外音乐生成服务限制），下载前请阅读。
+- **Kandinsky ImageSR 2.0 Flash 2B（0.0.9）**：图片超分独立组件 `Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors`（约 2.08GB）+ `kandinsky_flash_vae.safetensors`（约 168MB，FLUX VAE）；模型不随包，下载页按缺件提示。
 
 ## 8. 设置
 
@@ -219,7 +222,22 @@ AI 写歌在纯音乐模式只写风格（含中文风格说明），不写歌�
 - `--tela-spill-dir` / `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不足时的流式溢写目录（tela 0.5.21+）；
 - 这些是 tela 启动参数，不是预设/任务参数；改完要重启 TelaCanvas。
 
-## 9. 已知限制（0.0.8）
+## 8.1 内置 Pi Harness（0.0.9）
+
+- 画布内的 Pi 面板：可拖动图标/聊天窗口；每画布可建多个 Pi 会话，切换/恢复 Pi 本地历史；流式回复、工具调用状态、思考内容与错误展示。
+- 模型配置：在 Pi 面板齿轮里填服务商名称、API 地址、模型 ID、API Key（OpenAI-compatible）；写入 Pi 本机 `models.json`/`auth.json`/`settings.json`；API Key 不回传、不保存到网关数据目录；支持思考强度 `off/minimal/low/medium/high/xhigh/max` 与图片输入开关。
+- Canvas MCP：`canvas_get_state`、`canvas_get_nodes`、`canvas_list_models`、`canvas_list_presets`、`canvas_get_prompt_guide`、`canvas_install_skill`、`canvas_apply_ops`、`canvas_list_references`、`canvas_insert_media`、`canvas_view_image`、`canvas_create_text_nodes`、`canvas_create_generation_flow`、`generation_get_status`、`prompts_search`、`assets_list`、`assets_add`、`canvas_host_action` 等画布工具；画布仍在浏览器 IndexedDB 中，Pi 通过网关桥接读写。
+- 生成流程：`canvas_create_generation_flow` 只创建/连线卡片，不自动提交；只有用户明确要求后才通过 `canvas_apply_ops.run_generation` 提交，并在画布内确认；生成中拒绝重复提交；失败（含 GPU OOM）不自动重试。
+- 审批与停止：生成、删除与 skill 安装有画布内确认；可拒绝、可停止当前任务。
+- 安全边界：Pi 默认只开放 `read` + Canvas MCP；关闭 `bash`/`write`/`edit`、扩展与 Pi 默认 skill 目录；只加载 Canvas 受控 skill。
+- `@` 引用当前画布图片/视频/音频/文本节点（带缩略图/摘要、键盘导航与唯一短 ID）；画布节点右键「给 Pi」可把节点加入输入框。
+- Pi 会话删除会关闭对应 Pi 进程并删除 Pi 本地 session JSONL，不删除画布内容、附件和项目文件。OAuth、Pi 终端 TUI 命令、扩展与带脚本 skill 暂不支持。
+
+## 9. 已知限制（0.0.9）
+
+- 0.0.9 起使用 CUDA 13.4 运行时，要求 NVIDIA 驱动 R580+；不再提供 cu128 回退；Windows/Linux 0.0.9 包均内置 tela 0.6.3。
+- Pi Harness：仅支持 API Key 服务商，OAuth 未接；Pi 终端 TUI 内置命令（`/model`、`/login`、`/settings`、`/resume` 等）在 RPC 模式下不可用；Pi 扩展、`bash`/`write`/`edit` 仍关闭；Pi 默认目录的 skill 不加载，带脚本 skill 拒绝；`canvas_host_action` 与 MCP 仍缺下载/剪贴板/导出与部分弹窗动作；网关重启后的 Pi 重连体验未完善；`@` 只列当前画布节点；卡片默认值保存在浏览器本地、跨画布共享。
+- Kandinsky ImageSR 2.0 Flash 2B：仅图片超分、只开放 ×2/×4，视频超分仍只有 RelayVSR/SeedVR2；模型不随包；依赖 0.0.9 包内 tela fork 的 Kandinsky SR 家族。
 
 - 从 0.0.7 起，Windows 包不再附带 bat/cmd，必须通过 `TelaCanvasPanel.exe`（或自建命令行）启动；Linux 包使用 `start-gateway.sh`（无 Panel，参数环境变量与 Panel 字段一致）；Panel 自身增量更新清单与首次升级方式以对应版本的发布记录为准。
 - YuE2 音乐卡片：界面视觉冒烟由用户执行；声学采样尚未逐项与 ComfyUI 数值对拍（同一 seed 在本引擎内可复现，但不保证与 ComfyUI 逐样本一致）；`--tela-url` 模式暂不支持音频；模型 CC-BY-NC-4.0 非商用、不随包。
@@ -228,7 +246,7 @@ AI 写歌在纯音乐模式只写风格（含中文风格说明），不写歌�
 - 模型权重不随包，首次使用必须下载；
 - 真遮罩局部重绘目前已支持 Krea 2 / H3 / Qwen-Image 2.1 / MOSS-Image 图片预设（引擎 canvas/mask/denoise）；Ideogram 仍走蓝标参考图；H3 视频遮罩未接。
 - MiniMax `whisper`（低语）/`fluent`（生动）情绪 2.8 不支持，未放进下拉；
-- Linux 版首发于 0.0.8（Ubuntu 22.04 + RTX 5090 验证）；多卡调度、GPU 占用清单、非 Ubuntu 发行版与容器环境尚未实测；
+- Linux 版首发于 0.0.8；0.0.9 在 Ubuntu 22.04 + RTX 5090 上完成构建、Qwen/YuE2/ACE 烟测与 TelaCanvas 0.0.9 全链 E2E 验证；Linux CPU 全量测试未做；多卡调度、GPU 占用清单、非 Ubuntu 发行版与容器环境尚未实测；
 - 生成增强改完需手动重启网关和 sidecar 才生效；
 - 生成时超分不支持长视频窗口 / Viggle 重绘 / DWD 预设（卡片会自动禁用）；长视频请生成后再用视频超分。
 - 生成增强只对 H3 视频任务生效；生成时超分只支持 2×，不支持自定义目标尺寸。
@@ -244,10 +262,10 @@ AI 写歌在纯音乐模式只写风格（含中文风格说明），不写歌�
 
 ## 10. 版本与更新
 
-- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5、0.0.5 → 0.0.6、0.0.6 → 0.0.7、0.0.7 → 0.0.8 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
-- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.8 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
+- 0.0.1 → 0.0.2、0.0.2 → 0.0.3、0.0.3 → 0.0.4、0.0.4 → 0.0.5、0.0.5 → 0.0.6、0.0.6 → 0.0.7、0.0.7 → 0.0.8、0.0.8 → 0.0.9 都可以下载整包覆盖程序文件；`models/`、`data/`、`logs/` 保留。
+- 0.0.2 起支持应用内分层更新（只查 AtomGit），0.0.9 继续支持：有新版本时会提示，点击「下载并应用更新」后下载变更文件；资源层（`web/`、`assets/`）热替换，程序层/运行时重启网关后生效，失败可回滚。
 - 没有 `manifest.json` 的 Release 会回退为整包下载；也可以手动下载整包覆盖程序文件。
-- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.8-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
+- 完整更新记录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.9-updates.md>；简短摘要：仓库 `CHANGELOG.md`。
 - 长视频卡快速上手：<https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md>。
 
 ## 11. 术语

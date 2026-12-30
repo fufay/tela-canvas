@@ -1,13 +1,14 @@
-# 安装 TelaCanvas 0.0.8（Windows x64 / Linux x86_64）
+# 安装 TelaCanvas 0.0.9（Windows x64 / Linux x86_64）
 
-> 0.0.8 正式包已包含 tela fork 0.6.1：Windows `TelaCanvas-0.0.8-win64.zip`、Linux `TelaCanvas-0.0.8-linux-x86_64.tar.gz`；均不含模型权重。
+> 0.0.9 正式包已包含 tela fork 0.6.3：Windows `TelaCanvas-0.0.9-win64.zip`、Linux `TelaCanvas-0.0.9-linux-x86_64.tar.gz`；均不含模型权重。
+> **0.0.9 起使用 CUDA 13.4 运行时（cu134），要求 NVIDIA 驱动 R580+；不再提供 cu128 回退。**
 
-> 推荐让 Agent 代做安装；手动步骤见下。Windows 安装包 `TelaCanvas-0.0.8-win64.zip`、Linux 安装包 `TelaCanvas-0.0.8-linux-x86_64.tar.gz`，均含 tela fork 0.6.1 运行时与 ffmpeg，**不含模型**。
+> 推荐让 Agent 代做安装；手动步骤见下。Windows 安装包 `TelaCanvas-0.0.9-win64.zip`、Linux 安装包 `TelaCanvas-0.0.9-linux-x86_64.tar.gz`，均含 tela fork 0.6.3 运行时与 ffmpeg，**不含模型**。
 > 新增长视频卡的最短操作流程见 [长视频卡快速上手](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/43-长视频卡快速上手.md)。
 
 > ⚠️ **从 0.0.6 及更早版本升级必须先改目录名**
 >
-> 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.8-win64.zip` **解压覆盖（合并）到该目录**；否则会生成新的 `TelaCanvas/`，旧 `models/`、`data/`、`logs/` 不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。已经是 0.0.7 的直接下载 0.0.8 覆盖程序文件即可。
+> 旧包解压后目录是 `TeleCanvas/`，0.0.7 起改为 `TelaCanvas/`。请先关闭 `TelaCanvasPanel.exe`/网关，把原安装目录 **`TeleCanvas` 改名为 `TelaCanvas`**，再把 `TelaCanvas-0.0.9-win64.zip` **解压覆盖（合并）到该目录**；否则会生成新的 `TelaCanvas/`，旧 `models/`、`data/`、`logs/` 不会自动迁移。自定义安装目录可保持原名，解压后合并到原目录即可。已经是 0.0.8 的直接下载 0.0.9 覆盖程序文件即可。
 
 > ⚠️ **Windows 请用 `TelaCanvasPanel.exe` 启动，不要用旧版 bat/脚本。**
 >
@@ -18,12 +19,12 @@
 把下面这段发给你的 Agent，把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TelaCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.8：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.8 下载 TelaCanvas-0.0.8-win64.zip；
+请帮我安装 TelaCanvas 0.0.9：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.9 下载 TelaCanvas-0.0.9-win64.zip；
    国内 AtomGit 为主，GitHub 镜像 https://github.com/fufay/tela-canvas 备用。
-2. 解压到 <安装目录>，解压后应得到 TelaCanvas 目录（含 TelaCanvas.exe、TelaCanvasPanel.exe、runtime、sidecar、web、assets、licenses、models）。
+2. 解压到 <安装目录>，解压后应得到 TelaCanvas 目录（含 TelaCanvas.exe、TelaCanvasPanel.exe、runtime（含 runtime/pi）、sidecar、web、assets、licenses、models）。
 3. 用包内 SHA256SUMS 校验（PowerShell: Get-FileHash 或 certutil -hashfile），确认 zip 的 sha256。
-4. 检查 runtime/bin 中存在：tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
+4. 检查 runtime/bin 中存在：tela.exe、tela.dll、cudart64_13.dll、cublas64_13.dll、cublasLt64_13.dll、ffmpeg.exe、ffprobe.exe；runtime/pi/pi.exe 存在。
 5. 不要自动启动服务、不要设置开机自启；装完把安装路径、校验结果、缺失文件列表告诉我。
 ```
 
@@ -31,7 +32,7 @@ Agent 需要更多上下文时，让它读本文件与仓库 README。
 
 ## 二、手动安装
 
-1. 下载 `TelaCanvas-0.0.8-win64.zip`（Releases → v0.0.8）；
+1. 下载 `TelaCanvas-0.0.9-win64.zip`（Releases → v0.0.9）；
 2. 解压到任意目录，建议目录名 `TelaCanvas`，**路径不要含中文/空格**；
 3. 双击 `TelaCanvasPanel.exe`：
    - 首次填写访问口令（至少 6 位，记牢；局域网访问需要）；
@@ -42,8 +43,8 @@ Agent 需要更多上下文时，让它读本文件与仓库 README。
 
 ## 二之二、Linux 安装（x86_64）
 
-1. 下载 `TelaCanvas-0.0.8-linux-x86_64.tar.gz`（Releases → v0.0.8），解压到任意目录并进入 `TelaCanvas/`；
-2. 确认 `runtime/lib/` 下有 `libtela.so`、`libcudart.so.12`、`libcublasLt.so.12`、`libstdc++.so.6`、`libgcc_s.so.1`，`runtime/bin/` 下有 `tela`、`ffmpeg`；
+1. 下载 `TelaCanvas-0.0.9-linux-x86_64.tar.gz`（Releases → v0.0.9），解压到任意目录并进入 `TelaCanvas/`；
+2. 确认 `runtime/lib/` 下有 `libtela.so`、`libcudart.so.13`、`libcublasLt.so.13`、`libstdc++.so.6`、`libgcc_s.so.1`，`runtime/bin/` 下有 `tela`、`ffmpeg`；
 3. 设置访问口令并启动：
 
 ```sh
@@ -98,9 +99,10 @@ TelaCanvas/
   TelaCanvasPanel.exe   Windows 唯一启动/重启入口（窗口/托盘；启停、日志、启动设置）
   web/                  外置前端资源
   assets/               预设/能力/模型清单/提示词模板（可热更新）
-  runtime/bin           tela 引擎、CUDA 运行库、ffmpeg/ffprobe
+  runtime/bin           tela 引擎、CUDA 13 运行库、ffmpeg/ffprobe
   runtime/assets        tokenizer 等运行时资源
   runtime/presets       tela 引擎预设
+  runtime/pi            Pi standalone 1.12.0（Pi Harness）
   sidecar/              tela-sidecar.exe
   licenses/             第三方许可
   models/               模型（自行下载）
@@ -108,7 +110,7 @@ TelaCanvas/
   logs/                 网关日志
 ```
 
-Linux 包目录相同，差异：`runtime/lib/` 为 `libtela.so` 与 CUDA/stdlib 运行库；`runtime/bin/` 为 `tela` 与静态 `ffmpeg`；无 `TelaCanvasPanel.exe`，启动入口为 `start-gateway.sh`（另有 `restart-service.sh`）。
+Linux 包目录相同，差异：`runtime/lib/` 为 `libtela.so`、`libcudart.so.13`、`libcublasLt.so.13` 与 stdlib 运行库；`runtime/bin/` 为 `tela` 与静态 `ffmpeg`；无 `TelaCanvasPanel.exe`，启动入口为 `start-gateway.sh`（另有 `restart-service.sh`）。
 
 ## 五、常见问题
 
@@ -126,6 +128,6 @@ Linux 包目录相同，差异：`runtime/lib/` 为 `libtela.so` 与 CUDA/stdlib
 
 ## 六、更新
 
-0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.8 继续支持：应用内检查 AtomGit 上的新版本，可下载并应用更新；`models/`、`data/`、`logs/` 保留，失败会回滚。详见源码仓库的 `docs/34`。
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.9 继续支持：应用内检查 AtomGit 上的新版本，可下载并应用更新；`models/`、`data/`、`logs/` 保留，失败会回滚。详见源码仓库的 `docs/34`。
 
 也可以下载新的完整包（Windows zip / Linux tar.gz），解压覆盖程序文件；**保留** `models/`、`data/`、`logs/`。

@@ -1,7 +1,7 @@
 # 30 · 系统需要哪些模型（下载清单）
 
 > 这份清单是给**用户**和**代下载的 Agent**（DSH / Codex / WorkBuddy 等）看的：每个文件在哪下、多大、放到哪个目录、sha256 是多少。
-> 对应 tela **0.5.26（TelaCanvas 0.0.8）**。tela 升级后可能要重下部分组件，届时以应用内「设置 → 模型」页面提示为准。
+> 对应 tela **0.6.3（TelaCanvas 0.0.9）**。tela 升级后可能要重下部分组件，届时以应用内「设置 → 模型」页面提示为准。
 > 机器可读清单 `tools/models-manifest.json` 由 `tools/07-gen-model-list.py` 维护；§2.x、§3.3b 与 §8.3 为手工补充说明。改了注册表/预设后重跑生成器（见 §8.3）；§3 表格可能滞后，以下载页与 `MODELS.json` 为准。
 
 三种装法，任选一种：
@@ -12,7 +12,7 @@
 | **让 Agent 帮你下**（§4） | 应用内太慢 | Agent 可走 ModelScope（实测 21 MB/s，20 GB ≈ 16 分钟）或带代理走 HF 原链 |
 | **夸克网盘**（§6） | 开了会员、想一次拖完 | 会员提速；含公开渠道下不到的社区权重 |
 
-**空间预算**：只跑文生视频最小集 **42.3 GB**；7 个内置视频预设全要 **90.6 GB**；本文列的全部文件 **281.2 GB**（按需下，别全下）。YuE2 带唱模型（0.0.8 新增）另需 **3.96 GB**（见 §2.3），ACE 纯音乐模型（0.0.8 新增）另需 **6.92 GB**（见 §2.4），均未计入本行预算。
+**空间预算**：只跑文生视频最小集 **42.3 GB**；7 个内置视频预设全要 **90.6 GB**；本文列的全部文件 **281.2 GB**（按需下，别全下）。YuE2 带唱模型（0.0.8 新增）另需 **3.96 GB**（见 §2.3），ACE 纯音乐模型（0.0.8 新增）另需 **6.92 GB**（见 §2.4），Kandinsky ImageSR 图片超分（0.0.9 新增）另需约 **2.24 GB**（见 §2.5），均未计入本行预算。
 
 ---
 
@@ -115,6 +115,18 @@ ACE Music 的 `t2m` 音频预设只需要一个权重文件（LM、prompt/lyrics
 - **署名**：许可要求产品在音乐创建/播放界面展示可点击的「ACE Music」→ <https://acemusic.ai>，并在 README/项目页展示；本项目已补齐音乐卡/播放卡片与模型下载页的署名，tela CLI `--version`/`--help` 也已加署名（无 about/credits 页）。
 - 模型不随安装包分发；下载/使用前请确认自己的场景符合上述社区许可。
 
+## 2.5 Kandinsky ImageSR 2.0 Flash 2B 图片超分（0.0.9 新增）
+
+图片超分弹窗新增「Kandinsky Flash 2B」放大器，支持 ×2 / ×4；只需以下两个文件（也可在应用内「设置 → 模型下载」补件）：
+
+| 放到 | 文件 | 大小 | 下载 |
+|---|---|---:|---|
+| `models/diffusion_models/` | `Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors` | 2.08 GB（2,077,009,336 B） | [HF镜像](https://hf-mirror.com/kandinskylab/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot/resolve/main/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors) · [HF原链](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot/resolve/main/Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors) |
+| `models/vae/` | `kandinsky_flash_vae.safetensors` | 167.7 MB（167,666,902 B，FLUX VAE / BF16） | [HF镜像](https://hf-mirror.com/kandinskylab/Kandinsky-ImageSR-2.0-Flash/resolve/main/vae/diffusion_pytorch_model.safetensors) · [HF原链](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-Flash/resolve/main/vae/diffusion_pytorch_model.safetensors) |
+
+- sha256：主模型 `8f40eb1821cf3391f54a688fa955c701d06cd577b27ac5b191636b6bd85f38d9`；VAE `f5b59a26851551b67ae1fe58d32e70486e1e812def4696a4bea97f16604d40a3`。
+- 需要 0.0.9 包内带 Kandinsky SR 家族的 tela fork 运行时；只支持图片超分 ×2 / ×4，视频超分仍只有 RelayVSR / SeedVR2。模型不随包。
+
 ### 可选：H3 TAEH3 实时预览模型
 
 | 放到 | 文件 | 大小 | 下载 |
@@ -194,6 +206,8 @@ ACE Music 的 `t2m` 音频预设只需要一个权重文件（LM、prompt/lyrics
 | `seedvr2_3b_int8_convrot.safetensors` | `diffusion_models/` | 3.46 GB | [ModelScope](https://modelscope.cn/models/Comfy-Org/SeedVR2/resolve/master/diffusion_models/seedvr2_3b_int8_convrot.safetensors) |
 | `seedvr2_7b_sharp_int8_convrot.safetensors` | `diffusion_models/` | 8.33 GB | [ModelScope](https://modelscope.cn/models/Comfy-Org/SeedVR2/resolve/master/diffusion_models/seedvr2_7b_sharp_int8_convrot.safetensors) |
 | `seedvr2_ema_vae_fp16.safetensors` | `vae/` | 0.50 GB | [ModelScope](https://modelscope.cn/models/Comfy-Org/SeedVR2/resolve/master/vae/seedvr2_ema_vae_fp16.safetensors) |
+| `Kandinsky-ImageSR-2.0-Flash-INT8-ConvRot.safetensors` | `diffusion_models/` | 2.08 GB | 应用内下载，或见 §2.5 |
+| `kandinsky_flash_vae.safetensors` | `vae/` | 0.17 GB | 应用内下载，或见 §2.5 |
 
 > RelayVSR 走 ×2/×4 两套主模型 + 对应 Flash VAE；SeedVR2 3B/7B 共用 EMA VAE。8G 显卡实测：RelayVSR ×2 4s、SeedVR2 3B 11s、7B 15.5s。
 
